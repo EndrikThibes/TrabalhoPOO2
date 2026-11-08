@@ -23,6 +23,14 @@ public final class Logo {
         return new ImageIcon(img);
     }
 
+    /** Usa a logo como ícone da janela (barra de tarefas). */
+    public static void aplicarIconeJanela(java.awt.Window janela) {
+        ImageIcon icone = icone(64);
+        if (icone != null) {
+            janela.setIconImage(icone.getImage());
+        }
+    }
+
     /** Coloca a logo no JLabel (se existir). */
     public static void aplicar(JLabel label, int tamanho) {
         ImageIcon icone = icone(tamanho);

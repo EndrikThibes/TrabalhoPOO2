@@ -202,22 +202,31 @@ INSERT INTO produto (codigo, descricao, unidade, categoria, id_fornecedor, preco
 ('9001', 'Piso cerâmico 60x60 acetinado',              'M2',  'PISOS_REVESTIMENTOS', NULL, 32.00, 49.90, 85,   40),
 ('9002', 'Vaso sanitário com caixa acoplada',          'UN',  'LOUCAS_METAIS',       NULL, 310.00, 469.00, 3,   2);
 
--- Pedido 1 (faturado, com nota) e pedido 2 (em aberto)
+-- Pedidos de exemplo: três faturados (com nota) e um em aberto.
+-- Os do crediário aparecem em Contas a receber (3 parcelas de 30 dias).
 INSERT INTO pedido (id_cliente, data_emissao, forma_pagamento, desconto, valor_total, status, observacao) VALUES
-(1, '2026-11-03 09:15:00', 'PIX',       5.00,  290.10, 'FATURADO', NULL),
-(9, '2026-11-05 14:40:00', 'CREDIARIO', 0.00, 1480.00, 'ABERTO',   'Entregar na obra da Rua das Acácias');
+(4,  '2026-08-20 10:05:00', 'CREDIARIO',  0.00,  601.80, 'FATURADO', NULL),
+(10, '2026-09-28 16:20:00', 'CREDIARIO', 45.00, 2300.00, 'FATURADO', 'Reforma do banheiro - cliente retira'),
+(1,  '2026-11-03 09:15:00', 'PIX',        5.00,  290.10, 'FATURADO', NULL),
+(9,  '2026-11-05 14:40:00', 'CREDIARIO',  0.00, 1480.00, 'ABERTO',   'Entregar na obra da Rua das Acácias');
 
 INSERT INTO pedido_item (id_pedido, id_produto, quantidade, preco_unitario, percentual_desconto) VALUES
-(1, 1,  5,   36.90, 0),      -- 5 sacos de cimento          = 184,50
-(1, 10, 4,   22.90, 0),      -- 4 tubos PVC 25mm            =  91,60
-(1, 12, 10,   1.90, 0),      -- 10 joelhos                  =  19,00  (295,10 - 5,00 desconto = 290,10)
-(2, 1,  20,  36.90, 0),      -- 20 sacos de cimento         = 738,00
-(2, 6,  3,  130.00, 0),      -- 3 m³ de areia               = 390,00
-(2, 7,  1,  145.00, 0),      -- 1 m³ de brita               = 145,00
-(2, 9,  50,   4.60, 10);     -- 50 blocos com 10% desconto  = 207,00  (total 1.480,00)
+(1, 19, 2,  279.00, 0),      -- 2 tintas acrílicas 18L      = 558,00
+(1, 21, 2,   21.90, 0),      -- 2 rolos de lã               =  43,80  (total 601,80)
+(2, 30, 40,  49.90, 0),      -- 40 m² de piso 60x60         = 1.996,00
+(2, 3,  10,  34.90, 0),      -- 10 sacos de AC-III          =   349,00 (2.345,00 - 45,00 = 2.300,00)
+(3, 1,  5,   36.90, 0),      -- 5 sacos de cimento          = 184,50
+(3, 10, 4,   22.90, 0),      -- 4 tubos PVC 25mm            =  91,60
+(3, 12, 10,   1.90, 0),      -- 10 joelhos                  =  19,00  (295,10 - 5,00 = 290,10)
+(4, 1,  20,  36.90, 0),      -- 20 sacos de cimento         = 738,00
+(4, 6,  3,  130.00, 0),      -- 3 m³ de areia               = 390,00
+(4, 7,  1,  145.00, 0),      -- 1 m³ de brita               = 145,00
+(4, 9,  50,   4.60, 10);     -- 50 blocos com 10% desconto  = 207,00  (total 1.480,00)
 
-INSERT INTO nota_fiscal (numero, serie, id_pedido, data_emissao, valor_total, status)
-SELECT 1, 1, id, '2026-11-03 09:20:00', valor_total, 'EMITIDA' FROM pedido WHERE id = 1;
+INSERT INTO nota_fiscal (numero, serie, id_pedido, data_emissao, valor_total, status) VALUES
+(1, 1, 1, '2026-08-20 10:10:00',  601.80, 'EMITIDA'),
+(2, 1, 2, '2026-09-28 16:30:00', 2300.00, 'EMITIDA'),
+(3, 1, 3, '2026-11-03 09:20:00',  290.10, 'EMITIDA');
 
 INSERT INTO entrada_estoque (id_produto, id_fornecedor, quantidade, custo_unitario, data) VALUES
 (1,  1, 100, 28.50, '2026-11-01 08:00:00'),

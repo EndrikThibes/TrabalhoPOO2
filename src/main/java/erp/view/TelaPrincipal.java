@@ -21,6 +21,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         setTitle(Empresa.NOME_SISTEMA + " - " + Empresa.NOME_LOJA);
         lblFundo.setText(Empresa.NOME_SISTEMA);
         Logo.aplicar(lblFundo, 220);
+        Logo.aplicarIconeJanela(this);
         Usuario u = Sessao.getUsuarioLogado();
         lblUsuarioLogado.setText(" Usuário: " + (u == null ? "-" : u.getNome() + " (" + u.getPerfil() + ")"));
         lblInfo.setText(Empresa.NOME_LOJA + "  |  " + Formatador.data(LocalDate.now()) + " ");
@@ -319,7 +320,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnNotaFiscalActionPerformed
 
     private void btnEntradaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEntradaActionPerformed
-        Mensagens.emBreve(this, "Entrada de mercadoria");
+        new TelaEntradaMercadoria(this, true).setVisible(true);
     }//GEN-LAST:event_btnEntradaActionPerformed
 
     private void mniClientesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniClientesActionPerformed
@@ -339,11 +340,11 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_mniConsultaProdutosActionPerformed
 
     private void mniEntradaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniEntradaActionPerformed
-        Mensagens.emBreve(this, "Entrada de mercadoria");
+        new TelaEntradaMercadoria(this, true).setVisible(true);
     }//GEN-LAST:event_mniEntradaActionPerformed
 
     private void mniEstoqueBaixoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniEstoqueBaixoActionPerformed
-        Mensagens.emBreve(this, "Relatório de estoque baixo");
+        new TelaEstoqueBaixo(this, true).setVisible(true);
     }//GEN-LAST:event_mniEstoqueBaixoActionPerformed
 
     private void mniPedidoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPedidoActionPerformed
@@ -355,7 +356,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_mniNotaFiscalActionPerformed
 
     private void mniContasReceberActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniContasReceberActionPerformed
-        Mensagens.emBreve(this, "Contas a receber");
+        new TelaContasReceber(this, true).setVisible(true);
     }//GEN-LAST:event_mniContasReceberActionPerformed
 
     private void mniSobreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniSobreActionPerformed

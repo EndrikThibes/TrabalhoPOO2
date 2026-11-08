@@ -1,0 +1,49 @@
+@startuml
+title Gravar pedido de venda (Endrik)
+autonumber
+actor Vendedor
+participant "TelaPedido\n(view)" as V
+participant "PedidoController" as C
+participant "ProdutoDAO" as PD
+participant "PedidoDAO" as D
+database "MySQL" as DB
+
+Vendedor -> V : digita código do produto + Enter
+V -> C : buscarProduto(codigo)
+C -> C : procura no cache (Map)
+alt não está no cache
+  C -> PD : buscarPorCodigo(codigo)
+  PD -> DB : SELECT ... FROM produto
+  DB --> PD : linha
+  PD --> C : Produto
+end
+C --> V : Produto
+Vendedor -> V : quantidade + Adicionar
+V -> C : adicionarItem(pedido, produto, qtd, desc)
+C -> PD : buscarPorId(id)  (estoque atual)
+PD --> C : Produto
+alt estoque insuficiente
+  C --> V : EstoqueInsuficienteException
+  V --> Vendedor : mensagem de aviso
+else estoque ok
+  C -> C : pedido.adicionarItem(item)\nSet registra o produto
+  C --> V : ok
+  V --> Vendedor : item aparece na JTable + total
+end
+Vendedor -> V : clica Gravar
+V -> C : gravar(pedido, cliente, forma, obs)
+C -> C : valida itens, forma e limite de crédito
+C -> D : inserir(pedido)
+activate D
+D -> DB : BEGIN
+D -> DB : INSERT pedido
+loop para cada item
+  D -> DB : INSERT pedido_item
+  D -> DB : UPDATE produto SET estoque = estoque - qtd
+end
+D -> DB : COMMIT
+deactivate D
+D --> C : id do pedido
+C --> V : ok
+V --> Vendedor : "Pedido gravado. Emitir nota agora?"
+@enduml

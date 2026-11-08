@@ -26,6 +26,7 @@ public class TelaLogin extends javax.swing.JDialog {
         lblSistema.setText(Empresa.NOME_SISTEMA);
         lblLoja.setText(Empresa.NOME_LOJA);
         Logo.aplicar(lblLogo, 64);
+        Logo.aplicarIconeJanela(this);
         getRootPane().setDefaultButton(btnEntrar);
     }
 
