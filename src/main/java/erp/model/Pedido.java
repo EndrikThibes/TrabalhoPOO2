@@ -19,6 +19,8 @@ public class Pedido implements Imprimivel {
     /** Desconto em R$ no total do pedido. */
     private BigDecimal desconto = BigDecimal.ZERO;
     private String observacao;
+    /** Total lido do banco nas listagens (que não carregam os itens). */
+    private BigDecimal valorTotalGravado;
     private final List<ItemPedido> itens = new ArrayList<>();
 
     public void adicionarItem(ItemPedido item) {
@@ -43,6 +45,9 @@ public class Pedido implements Imprimivel {
     }
 
     public BigDecimal getValorTotal() {
+        if (itens.isEmpty() && valorTotalGravado != null) {
+            return valorTotalGravado;
+        }
         return getTotalProdutos().subtract(desconto).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
     }
 
@@ -86,5 +91,6 @@ public class Pedido implements Imprimivel {
     public BigDecimal getDesconto() { return desconto; }
     public void setDesconto(BigDecimal desconto) { this.desconto = desconto; }
     public String getObservacao() { return observacao; }
+    public void setValorTotalGravado(BigDecimal valorTotalGravado) { this.valorTotalGravado = valorTotalGravado; }
     public void setObservacao(String observacao) { this.observacao = observacao; }
 }

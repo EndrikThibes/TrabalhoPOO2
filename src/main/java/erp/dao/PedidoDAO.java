@@ -54,6 +54,7 @@ public class PedidoDAO extends AbstractDAO<Pedido> {
         p.setStatus(getEnum(rs, "status", StatusPedido.class));
         p.setDesconto(rs.getBigDecimal("desconto"));
         p.setObservacao(rs.getString("observacao"));
+        p.setValorTotalGravado(rs.getBigDecimal("valor_total"));
         return p;
     }
 

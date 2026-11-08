@@ -311,11 +311,11 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnFornecedoresActionPerformed
 
     private void btnPedidoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPedidoActionPerformed
-        Mensagens.emBreve(this, "Pedido de venda");
+        new TelaPedido(this, true).setVisible(true);
     }//GEN-LAST:event_btnPedidoActionPerformed
 
     private void btnNotaFiscalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNotaFiscalActionPerformed
-        Mensagens.emBreve(this, "Emissão de nota fiscal");
+        new TelaNotaFiscal(this, true, null).setVisible(true);
     }//GEN-LAST:event_btnNotaFiscalActionPerformed
 
     private void btnEntradaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEntradaActionPerformed
@@ -347,11 +347,11 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_mniEstoqueBaixoActionPerformed
 
     private void mniPedidoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPedidoActionPerformed
-        Mensagens.emBreve(this, "Pedido de venda");
+        new TelaPedido(this, true).setVisible(true);
     }//GEN-LAST:event_mniPedidoActionPerformed
 
     private void mniNotaFiscalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniNotaFiscalActionPerformed
-        Mensagens.emBreve(this, "Emissão de nota fiscal");
+        new TelaNotaFiscal(this, true, null).setVisible(true);
     }//GEN-LAST:event_mniNotaFiscalActionPerformed
 
     private void mniContasReceberActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniContasReceberActionPerformed
