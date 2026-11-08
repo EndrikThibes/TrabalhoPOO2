@@ -35,6 +35,14 @@ public class TelaPrincipal extends javax.swing.JFrame {
         new CadastroProduto(this, true, null).setVisible(true);
     }
 
+    private void abrirClientes() {
+        new ConsultaClientes(this, true).setVisible(true);
+    }
+
+    private void abrirFornecedores() {
+        new TelaFornecedores(this, true).setVisible(true);
+    }
+
     private void trocarUsuario() {
         if (Mensagens.confirmar(this, "Deseja sair e entrar com outro usuário?")) {
             Sessao.encerrar();
@@ -295,11 +303,11 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnProdutosActionPerformed
 
     private void btnClientesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClientesActionPerformed
-        Mensagens.emBreve(this, "Clientes");
+        abrirClientes();
     }//GEN-LAST:event_btnClientesActionPerformed
 
     private void btnFornecedoresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFornecedoresActionPerformed
-        Mensagens.emBreve(this, "Fornecedores");
+        abrirFornecedores();
     }//GEN-LAST:event_btnFornecedoresActionPerformed
 
     private void btnPedidoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPedidoActionPerformed
@@ -315,11 +323,11 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnEntradaActionPerformed
 
     private void mniClientesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniClientesActionPerformed
-        Mensagens.emBreve(this, "Clientes");
+        abrirClientes();
     }//GEN-LAST:event_mniClientesActionPerformed
 
     private void mniFornecedoresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniFornecedoresActionPerformed
-        Mensagens.emBreve(this, "Fornecedores");
+        abrirFornecedores();
     }//GEN-LAST:event_mniFornecedoresActionPerformed
 
     private void mniProdutosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniProdutosActionPerformed
