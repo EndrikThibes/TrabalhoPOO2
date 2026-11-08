@@ -1,5 +1,6 @@
 package erp.controller;
 
+import erp.dao.ClienteDAO;
 import erp.dao.PedidoDAO;
 import erp.dao.ProdutoDAO;
 import erp.exception.EstoqueInsuficienteException;
@@ -10,10 +11,9 @@ import erp.model.ItemPedido;
 import erp.model.Pedido;
 import erp.model.Produto;
 import erp.model.StatusPedido;
+import erp.util.Formatador;
 import java.math.BigDecimal;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -26,30 +26,31 @@ public class PedidoController {
 
     private final PedidoDAO pedidoDAO = new PedidoDAO();
     private final ProdutoDAO produtoDAO = new ProdutoDAO();
+    private final ClienteDAO clienteDAO = new ClienteDAO();
 
-    /** Cache dos produtos já buscados por código, para não ir ao banco a cada item. */
-    private final Map<String, Produto> cacheProdutos = new HashMap<>();
     /** Ids dos produtos que já estão no pedido: um Set não deixa repetir. */
     private final Set<Integer> produtosNoPedido = new HashSet<>();
 
     public Pedido novoPedido() {
         produtosNoPedido.clear();
-        cacheProdutos.clear();
         return new Pedido();
+    }
+
+    public Cliente buscarCliente(int id) {
+        return clienteDAO.buscarPorId(id);
     }
 
     public Pedido buscarPedido(int numero) {
         return pedidoDAO.buscarPorId(numero);
     }
 
-    /** Busca um produto ativo pelo código digitado (usa o cache). */
+    /** Busca um produto ativo pelo código digitado. */
     public Produto buscarProduto(String codigo) throws ValidacaoException {
         if (codigo == null || codigo.isBlank()) {
             throw new ValidacaoException("Informe o código do produto.", "produto");
         }
-        Produto p = cacheProdutos.computeIfAbsent(codigo.trim(), produtoDAO::buscarPorCodigo);
+        Produto p = produtoDAO.buscarPorCodigo(codigo);
         if (p == null) {
-            cacheProdutos.remove(codigo.trim());
             throw new ValidacaoException("Produto " + codigo + " não encontrado.", "produto");
         }
         if (!p.isAtivo()) {
@@ -67,13 +68,13 @@ public class PedidoController {
         if (pedido.getId() != 0) {
             throw new ValidacaoException("Pedido já gravado não pode ser alterado.");
         }
-        if (quantidade == null || quantidade.signum() <= 0) {
+        if (quantidade == null || quantidade.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValidacaoException("Informe uma quantidade maior que zero.", "quantidade");
         }
-        if (percentualDesconto.signum() < 0 || percentualDesconto.compareTo(CEM) >= 0) {
+        if (percentualDesconto.compareTo(BigDecimal.ZERO) < 0 || percentualDesconto.compareTo(CEM) >= 0) {
             throw new ValidacaoException("O desconto do item deve ficar entre 0% e 99%.", "desconto");
         }
-        // estoque atualizado do banco, não o do cache
+        // busca de novo no banco para pegar o estoque atualizado
         Produto atual = produtoDAO.buscarPorId(produto.getId());
         ItemPedido existente = null;
         if (produtosNoPedido.contains(produto.getId())) {
@@ -107,7 +108,7 @@ public class PedidoController {
     }
 
     public void definirDesconto(Pedido pedido, BigDecimal desconto) throws ValidacaoException {
-        if (desconto.signum() < 0) {
+        if (desconto.compareTo(BigDecimal.ZERO) < 0) {
             throw new ValidacaoException("O desconto não pode ser negativo.", "descontoPedido");
         }
         if (desconto.compareTo(pedido.getTotalProdutos()) > 0) {
@@ -134,7 +135,7 @@ public class PedidoController {
             }
             if (pedido.getValorTotal().compareTo(cliente.getLimiteCredito()) > 0) {
                 throw new ValidacaoException("O total passa do limite de crédito do cliente ("
-                        + erp.util.Formatador.moeda(cliente.getLimiteCredito()) + ").", "forma");
+                        + Formatador.moeda(cliente.getLimiteCredito()) + ").", "forma");
             }
         }
         if (cliente != null && !cliente.isAtivo()) {
@@ -145,7 +146,6 @@ public class PedidoController {
         pedido.setObservacao(observacao);
         pedido.setStatus(StatusPedido.ABERTO);
         pedidoDAO.inserir(pedido);
-        cacheProdutos.clear(); // estoques mudaram
     }
 
     public void cancelar(Pedido pedido) throws ValidacaoException {

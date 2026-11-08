@@ -10,13 +10,10 @@ database "MySQL" as DB
 
 Vendedor -> V : digita código do produto + Enter
 V -> C : buscarProduto(codigo)
-C -> C : procura no cache (Map)
-alt não está no cache
-  C -> PD : buscarPorCodigo(codigo)
-  PD -> DB : SELECT ... FROM produto
-  DB --> PD : linha
-  PD --> C : Produto
-end
+C -> PD : buscarPorCodigo(codigo)
+PD -> DB : SELECT ... FROM produto
+DB --> PD : linha
+PD --> C : Produto
 C --> V : Produto
 Vendedor -> V : quantidade + Adicionar
 V -> C : adicionarItem(pedido, produto, qtd, desc)

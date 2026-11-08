@@ -32,7 +32,7 @@ public class ContasReceberController {
                 gerarParcelas(p);
             }
         }
-        Collections.sort(parcelas); // Comparable: por vencimento
+        Collections.sort(parcelas); // usa o compareTo da Parcela (Comparable): por vencimento
         return parcelas;
     }
 
@@ -41,7 +41,10 @@ public class ContasReceberController {
         BigDecimal valorParcela = total.divide(BigDecimal.valueOf(PARCELAS), 2, RoundingMode.DOWN);
         BigDecimal resto = total.subtract(valorParcela.multiply(BigDecimal.valueOf(PARCELAS)));
         for (int i = 1; i <= PARCELAS; i++) {
-            BigDecimal valor = i == 1 ? valorParcela.add(resto) : valorParcela; // centavos na 1ª
+            BigDecimal valor = valorParcela;
+            if (i == 1) {
+                valor = valorParcela.add(resto); // os centavos que sobram vão na 1ª parcela
+            }
             parcelas.add(new Parcela(p, i, PARCELAS, p.getDataEmissao().toLocalDate().plusDays(30L * i), valor));
         }
     }
@@ -52,14 +55,25 @@ public class ContasReceberController {
         for (Parcela parcela : parcelas) {
             if (!parcela.isPaga()) {
                 Cliente c = parcela.getPedido().getCliente();
-                mapa.merge(c == null ? "(sem cliente)" : c.getNome(), parcela.getValor(), BigDecimal::add);
+                String nome = c == null ? "(sem cliente)" : c.getNome();
+                if (mapa.containsKey(nome)) {
+                    mapa.put(nome, mapa.get(nome).add(parcela.getValor()));
+                } else {
+                    mapa.put(nome, parcela.getValor());
+                }
             }
         }
         return mapa;
     }
 
     public BigDecimal totalEmAberto() {
-        return parcelas.stream().filter(p -> !p.isPaga()).map(Parcela::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal total = BigDecimal.ZERO;
+        for (Parcela p : parcelas) {
+            if (!p.isPaga()) {
+                total = total.add(p.getValor());
+            }
+        }
+        return total;
     }
 
     /** Baixa simulada: só marca em memória. */

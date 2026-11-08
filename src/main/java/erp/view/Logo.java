@@ -6,14 +6,12 @@ import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 
 /** Carrega a logo do sistema (src/main/resources/imagens/logo.png) no tamanho pedido. */
-public final class Logo {
+public class Logo {
 
     private static final String CAMINHO = "/imagens/logo.png";
 
-    private Logo() {
-    }
 
-    /** @return a logo redimensionada, ou null se o arquivo não existir */
+    // retorna a logo no tamanho pedido, ou null se o arquivo não existir
     public static ImageIcon icone(int tamanho) {
         URL url = Logo.class.getResource(CAMINHO);
         if (url == null) {

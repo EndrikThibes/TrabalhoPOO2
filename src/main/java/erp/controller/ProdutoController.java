@@ -8,34 +8,19 @@ import erp.model.Fornecedor;
 import erp.model.Produto;
 import erp.util.Formatador;
 import java.math.BigDecimal;
-import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 public class ProdutoController {
 
     private final ProdutoDAO produtoDAO = new ProdutoDAO();
     private final FornecedorDAO fornecedorDAO = new FornecedorDAO();
 
-    /** Opções do combo "Ordenar por": nome da opção -> Comparator. LinkedHashMap mantém a ordem de inserção. */
-    private final Map<String, Comparator<Produto>> ordenacoes = new LinkedHashMap<>();
-
-    public ProdutoController() {
-        ordenacoes.put("Descrição", Comparator.naturalOrder()); // usa o compareTo de Produto (Comparable)
-        ordenacoes.put("Código", Comparator.comparing(Produto::getCodigo));
-        ordenacoes.put("Categoria", Comparator.comparing(Produto::getCategoria)
-                .thenComparing(Comparator.naturalOrder()));
-        ordenacoes.put("Menor preço", Comparator.comparing(Produto::getPrecoVenda));
-        ordenacoes.put("Maior preço", Comparator.comparing(Produto::getPrecoVenda).reversed());
-        ordenacoes.put("Menor estoque", (a, b) -> a.getEstoque().compareTo(b.getEstoque()));
-    }
-
-    public Set<String> getOpcoesOrdenacao() {
-        return ordenacoes.keySet();
+    // opções do combo "Ordenar por"
+    public String[] getOpcoesOrdenacao() {
+        return new String[]{"Descrição", "Código", "Categoria", "Menor preço", "Maior preço", "Menor estoque"};
     }
 
     public List<Produto> listarTodos() {
@@ -51,21 +36,65 @@ public class ProdutoController {
     }
 
     /**
-     * Filtra e ordena em memória a lista já carregada do banco, para a
-     * consulta responder enquanto o usuário digita.
+     * Filtra a lista que já foi carregada do banco, para a consulta
+     * responder enquanto o usuário digita. Depois ordena.
      */
     public List<Produto> filtrar(List<Produto> produtos, String texto, boolean porCodigo, Categoria categoria,
             boolean incluirInativos, boolean somenteEstoqueBaixo, String ordenacao) {
         String busca = texto == null ? "" : texto.trim().toLowerCase();
-        return produtos.stream()
-                .filter(p -> incluirInativos || p.isAtivo())
-                .filter(p -> categoria == null || p.getCategoria() == categoria)
-                .filter(p -> !somenteEstoqueBaixo || p.isEstoqueBaixo())
-                .filter(p -> busca.isEmpty()
-                        || (porCodigo ? p.getCodigo().toLowerCase().startsWith(busca)
-                                : p.getDescricao().toLowerCase().contains(busca)))
-                .sorted(ordenacoes.getOrDefault(ordenacao, Comparator.naturalOrder()))
-                .collect(Collectors.toList());
+
+        List<Produto> resultado = new ArrayList<>();
+        for (Produto p : produtos) {
+            if (!incluirInativos && !p.isAtivo()) {
+                continue;
+            }
+            if (categoria != null && p.getCategoria() != categoria) {
+                continue;
+            }
+            if (somenteEstoqueBaixo && !p.isEstoqueBaixo()) {
+                continue;
+            }
+            if (!busca.isEmpty()) {
+                boolean achou;
+                if (porCodigo) {
+                    achou = p.getCodigo().toLowerCase().startsWith(busca);
+                } else {
+                    achou = p.getDescricao().toLowerCase().contains(busca);
+                }
+                if (!achou) {
+                    continue;
+                }
+            }
+            resultado.add(p);
+        }
+        ordenar(resultado, ordenacao);
+        return resultado;
+    }
+
+    private void ordenar(List<Produto> lista, String ordenacao) {
+        if ("Código".equals(ordenacao)) {
+            Collections.sort(lista, (a, b) -> a.getCodigo().compareTo(b.getCodigo()));
+        } else if ("Categoria".equals(ordenacao)) {
+            Collections.sort(lista, new Comparator<Produto>() {
+                // classe anônima: ordena pela categoria e, dentro dela, pela descrição
+                @Override
+                public int compare(Produto a, Produto b) {
+                    int resultado = a.getCategoria().compareTo(b.getCategoria());
+                    if (resultado == 0) {
+                        resultado = a.compareTo(b);
+                    }
+                    return resultado;
+                }
+            });
+        } else if ("Menor preço".equals(ordenacao)) {
+            Collections.sort(lista, (a, b) -> a.getPrecoVenda().compareTo(b.getPrecoVenda()));
+        } else if ("Maior preço".equals(ordenacao)) {
+            Collections.sort(lista, (a, b) -> b.getPrecoVenda().compareTo(a.getPrecoVenda()));
+        } else if ("Menor estoque".equals(ordenacao)) {
+            Collections.sort(lista, (a, b) -> a.getEstoque().compareTo(b.getEstoque()));
+        } else {
+            Collections.sort(lista); // usa o compareTo do Produto (Comparable): por descrição
+        }
     }
 
     /** Grava (insere ou atualiza) depois de validar as regras do cadastro. */
@@ -94,16 +123,16 @@ public class ProdutoController {
         if (p.getCategoria() == null) {
             throw new ValidacaoException("Escolha a categoria.", "categoria");
         }
-        if (p.getPrecoCusto().signum() < 0) {
+        if (p.getPrecoCusto().compareTo(BigDecimal.ZERO) < 0) {
             throw new ValidacaoException("O preço de custo não pode ser negativo.", "precoCusto");
         }
-        if (p.getPrecoVenda().signum() <= 0) {
+        if (p.getPrecoVenda().compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValidacaoException("Informe o preço de venda.", "precoVenda");
         }
         if (p.getPrecoVenda().compareTo(p.getPrecoCusto()) < 0) {
             throw new ValidacaoException("O preço de venda está menor que o preço de custo.", "precoVenda");
         }
-        if (p.getEstoque().signum() < 0 || p.getEstoqueMinimo().signum() < 0) {
+        if (p.getEstoque().compareTo(BigDecimal.ZERO) < 0 || p.getEstoqueMinimo().compareTo(BigDecimal.ZERO) < 0) {
             throw new ValidacaoException("Estoque não pode ser negativo.", "estoqueMinimo");
         }
     }
@@ -116,7 +145,7 @@ public class ProdutoController {
     public static BigDecimal converter(String texto, String nomeCampo, String campo) throws ValidacaoException {
         try {
             return Formatador.lerDecimal(texto);
-        } catch (ParseException e) {
+        } catch (NumberFormatException e) {
             throw new ValidacaoException("Valor inválido em " + nomeCampo + ": " + texto, campo);
         }
     }

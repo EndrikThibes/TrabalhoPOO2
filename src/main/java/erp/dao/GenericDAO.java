@@ -3,20 +3,19 @@ package erp.dao;
 import java.util.List;
 
 /**
- * Operações básicas (CRUD) que todo DAO oferece.
- *
- * @param <T> entidade do modelo
+ * Interface com as operações básicas (CRUD) que todo DAO precisa ter.
+ * O T é o tipo da classe do modelo (Produto, Cliente...).
  */
 public interface GenericDAO<T> {
 
-    /** Insere e preenche o id gerado no próprio objeto. */
-    void inserir(T entidade);
+    // insere no banco e coloca o id gerado no próprio objeto
+    void inserir(T objeto);
 
-    void atualizar(T entidade);
+    void atualizar(T objeto);
 
     void excluir(int id);
 
-    /** @return a entidade ou null se não existir */
+    // retorna null se não encontrar
     T buscarPorId(int id);
 
     List<T> listarTodos();

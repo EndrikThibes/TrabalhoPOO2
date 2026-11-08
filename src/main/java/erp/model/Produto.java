@@ -2,7 +2,6 @@ package erp.model;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Objects;
 
 public class Produto implements Comparable<Produto> {
 
@@ -45,7 +44,7 @@ public class Produto implements Comparable<Produto> {
     /** Ordem natural: descrição em ordem alfabética. */
     @Override
     public int compareTo(Produto outro) {
-        return String.CASE_INSENSITIVE_ORDER.compare(descricao, outro.descricao);
+        return descricao.compareToIgnoreCase(outro.descricao);
     }
 
     public int getId() { return id; }
@@ -70,23 +69,6 @@ public class Produto implements Comparable<Produto> {
     public void setEstoqueMinimo(BigDecimal estoqueMinimo) { this.estoqueMinimo = estoqueMinimo; }
     public boolean isAtivo() { return ativo; }
     public void setAtivo(boolean ativo) { this.ativo = ativo; }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof Produto)) {
-            return false;
-        }
-        Produto outro = (Produto) o;
-        return id != 0 ? id == outro.id : Objects.equals(codigo, outro.codigo);
-    }
-
-    @Override
-    public int hashCode() {
-        return id != 0 ? Integer.hashCode(id) : Objects.hashCode(codigo);
-    }
 
     @Override
     public String toString() {

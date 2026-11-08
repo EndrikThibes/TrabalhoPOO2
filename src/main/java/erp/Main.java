@@ -15,14 +15,14 @@ public class Main {
 
     public static void main(String[] args) {
         try {
-            // Nimbus: visual padrão que o NetBeans também usa nos JFrame Form
+            // Nimbus: o mesmo visual que o NetBeans coloca nos JFrame Form
             for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
                     UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
             }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException e) {
+        } catch (Exception e) {
             // se não der, segue com o visual padrão do Java
         }
 

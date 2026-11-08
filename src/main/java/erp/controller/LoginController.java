@@ -14,8 +14,7 @@ public class LoginController {
 
     /**
      * Confere usuário e senha no banco e inicia a sessão.
-     *
-     * @throws ValidacaoException campos vazios, senha errada ou tentativas esgotadas
+     * Lança ValidacaoException se faltar campo, a senha estiver errada ou acabarem as tentativas.
      */
     public Usuario autenticar(String login, char[] senha) throws ValidacaoException {
         if (login == null || login.isBlank()) {

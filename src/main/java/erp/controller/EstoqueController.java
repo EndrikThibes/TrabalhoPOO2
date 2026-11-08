@@ -13,11 +13,13 @@ import erp.model.EntradaEstoque;
 import erp.model.Fornecedor;
 import erp.model.Produto;
 import erp.model.RelatorioEstoqueBaixo;
+import erp.util.Formatador;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /** Entrada de mercadoria e relatório de estoque baixo. */
 public class EstoqueController {
@@ -49,15 +51,15 @@ public class EstoqueController {
         if (produto == null) {
             throw new ValidacaoException("Escolha o produto.", "produto");
         }
-        if (quantidade.signum() <= 0) {
+        if (quantidade.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValidacaoException("A quantidade deve ser maior que zero.", "quantidade");
         }
-        if (custoUnitario.signum() <= 0) {
+        if (custoUnitario.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValidacaoException("Informe o custo unitário da compra.", "custo");
         }
         if (custoUnitario.compareTo(produto.getPrecoVenda()) > 0) {
             throw new ValidacaoException("O custo informado é maior que o preço de venda ("
-                    + erp.util.Formatador.moeda(produto.getPrecoVenda()) + "). Ajuste o preço no cadastro antes.", "custo");
+                    + Formatador.moeda(produto.getPrecoVenda()) + "). Ajuste o preço no cadastro antes.", "custo");
         }
         EntradaEstoque e = new EntradaEstoque();
         e.setProduto(produto);
@@ -69,17 +71,25 @@ public class EstoqueController {
     }
 
     /**
-     * Agrupa os produtos com estoque baixo por categoria. EnumMap mantém as
-     * categorias na ordem em que foram declaradas no enum.
+     * Agrupa os produtos com estoque baixo por categoria (Map: categoria -> lista de produtos).
+     * O TreeMap deixa as categorias na mesma ordem em que estão no enum.
      */
     public RelatorioEstoqueBaixo gerarRelatorioEstoqueBaixo() {
-        Map<Categoria, List<Produto>> grupos = new EnumMap<>(Categoria.class);
+        Map<Categoria, List<Produto>> grupos = new TreeMap<>();
         for (Produto p : produtoDAO.listarEstoqueBaixo()) {
-            grupos.computeIfAbsent(p.getCategoria(), c -> new ArrayList<>()).add(p);
+            if (!grupos.containsKey(p.getCategoria())) {
+                grupos.put(p.getCategoria(), new ArrayList<>());
+            }
+            grupos.get(p.getCategoria()).add(p);
         }
         // dentro de cada categoria, quem está mais longe do mínimo vem primeiro
-        grupos.values().forEach(lista -> lista.sort((a, b) ->
-                b.getEstoqueMinimo().subtract(b.getEstoque()).compareTo(a.getEstoqueMinimo().subtract(a.getEstoque()))));
+        for (List<Produto> lista : grupos.values()) {
+            Collections.sort(lista, (a, b) -> {
+                BigDecimal faltaA = a.getEstoqueMinimo().subtract(a.getEstoque());
+                BigDecimal faltaB = b.getEstoqueMinimo().subtract(b.getEstoque());
+                return faltaB.compareTo(faltaA);
+            });
+        }
         return new RelatorioEstoqueBaixo(grupos);
     }
 

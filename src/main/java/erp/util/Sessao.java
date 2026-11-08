@@ -3,12 +3,10 @@ package erp.util;
 import erp.model.Usuario;
 
 /** Guarda quem está logado enquanto o sistema está aberto. */
-public final class Sessao {
+public class Sessao {
 
     private static Usuario usuarioLogado;
 
-    private Sessao() {
-    }
 
     public static Usuario getUsuarioLogado() {
         return usuarioLogado;

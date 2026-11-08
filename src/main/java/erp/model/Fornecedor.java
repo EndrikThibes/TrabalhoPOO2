@@ -24,7 +24,7 @@ public class Fornecedor extends Pessoa implements Comparable<Fornecedor> {
 
     @Override
     public int compareTo(Fornecedor outro) {
-        return String.CASE_INSENSITIVE_ORDER.compare(nome, outro.nome);
+        return nome.compareToIgnoreCase(outro.nome);
     }
 
     public String getRazaoSocial() { return nome; }

@@ -5,31 +5,18 @@ import erp.exception.ValidacaoException;
 import erp.model.Cliente;
 import erp.util.ValidadorDocumento;
 import java.math.BigDecimal;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
-public class ClienteController extends PessoaController<Cliente> {
-
-    /** Como pesquisar pelo texto digitado. */
-    public enum TipoPesquisa { NOME, DOCUMENTO }
+public class ClienteController extends PessoaController {
 
     private final ClienteDAO clienteDAO = new ClienteDAO();
-    private final Map<String, Comparator<Cliente>> ordenacoes = new LinkedHashMap<>();
 
-    public ClienteController() {
-        ordenacoes.put("Nome", Comparator.naturalOrder());
-        ordenacoes.put("Cidade", Comparator.comparing((Cliente c) -> c.getEndereco().getCidade(),
-                Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)).thenComparing(Comparator.naturalOrder()));
-        ordenacoes.put("Mais recentes", Comparator.comparing(Cliente::getDataCadastro).reversed());
-        ordenacoes.put("Maior limite de crédito", Comparator.comparing(Cliente::getLimiteCredito).reversed());
-    }
-
-    public Set<String> getOpcoesOrdenacao() {
-        return ordenacoes.keySet();
+    // opções do combo "Ordenar por"
+    public String[] getOpcoesOrdenacao() {
+        return new String[]{"Nome", "Cidade", "Mais recentes", "Maior limite de crédito"};
     }
 
     public List<Cliente> listarTodos() {
@@ -44,23 +31,60 @@ public class ClienteController extends PessoaController<Cliente> {
         return clienteDAO.buscarPorId(id);
     }
 
-    public List<Cliente> filtrar(List<Cliente> clientes, String texto, TipoPesquisa tipo, String cidade,
+    /**
+     * Filtra a lista que já foi carregada do banco, para a pesquisa
+     * responder enquanto o usuário digita. Depois ordena.
+     */
+    public List<Cliente> filtrar(List<Cliente> clientes, String texto, boolean porDocumento, String cidade,
             boolean incluirInativos, String ordenacao) {
         String busca = texto == null ? "" : texto.trim().toLowerCase();
         String digitos = ValidadorDocumento.somenteDigitos(busca);
-        return clientes.stream()
-                .filter(c -> incluirInativos || c.isAtivo())
-                .filter(c -> cidade == null || cidade.equalsIgnoreCase(c.getEndereco().getCidade()))
-                .filter(c -> busca.isEmpty() || (tipo == TipoPesquisa.DOCUMENTO
-                        ? ValidadorDocumento.somenteDigitos(c.getCpfCnpj()).startsWith(digitos)
-                        : c.getNome().toLowerCase().contains(busca)))
-                .sorted(ordenacoes.getOrDefault(ordenacao, Comparator.naturalOrder()))
-                .collect(Collectors.toList());
+
+        List<Cliente> resultado = new ArrayList<>();
+        for (Cliente c : clientes) {
+            if (!incluirInativos && !c.isAtivo()) {
+                continue;
+            }
+            if (cidade != null && !cidade.equalsIgnoreCase(c.getEndereco().getCidade())) {
+                continue;
+            }
+            if (!busca.isEmpty()) {
+                boolean achou;
+                if (porDocumento) {
+                    achou = ValidadorDocumento.somenteDigitos(c.getCpfCnpj()).startsWith(digitos);
+                } else {
+                    achou = c.getNome().toLowerCase().contains(busca);
+                }
+                if (!achou) {
+                    continue;
+                }
+            }
+            resultado.add(c);
+        }
+        ordenar(resultado, ordenacao);
+        return resultado;
+    }
+
+    private void ordenar(List<Cliente> lista, String ordenacao) {
+        if ("Cidade".equals(ordenacao)) {
+            // Comparator com lambda: compara pela cidade
+            Collections.sort(lista, (a, b) -> {
+                String cidadeA = a.getEndereco().getCidade() == null ? "" : a.getEndereco().getCidade();
+                String cidadeB = b.getEndereco().getCidade() == null ? "" : b.getEndereco().getCidade();
+                return cidadeA.compareToIgnoreCase(cidadeB);
+            });
+        } else if ("Mais recentes".equals(ordenacao)) {
+            Collections.sort(lista, (a, b) -> b.getDataCadastro().compareTo(a.getDataCadastro()));
+        } else if ("Maior limite de crédito".equals(ordenacao)) {
+            Collections.sort(lista, (a, b) -> b.getLimiteCredito().compareTo(a.getLimiteCredito()));
+        } else {
+            Collections.sort(lista); // usa o compareTo do Cliente (Comparable): por nome
+        }
     }
 
     public void salvar(Cliente c) throws ValidacaoException {
         validarPessoa(c, "o nome do cliente");
-        if (c.getLimiteCredito() == null || c.getLimiteCredito().signum() < 0) {
+        if (c.getLimiteCredito() == null || c.getLimiteCredito().compareTo(BigDecimal.ZERO) < 0) {
             throw new ValidacaoException("O limite de crédito não pode ser negativo.", "limite");
         }
         if (c.getLimiteCredito().compareTo(new BigDecimal("1000000")) > 0) {
@@ -74,8 +98,8 @@ public class ClienteController extends PessoaController<Cliente> {
     }
 
     @Override
-    protected boolean documentoJaExiste(String documento, int ignorarId) {
-        return clienteDAO.existeDocumento(documento, ignorarId);
+    protected boolean documentoJaExiste(String documento, int idIgnorado) {
+        return clienteDAO.existeDocumento(documento, idIgnorado);
     }
 
     public void excluir(Cliente c) {

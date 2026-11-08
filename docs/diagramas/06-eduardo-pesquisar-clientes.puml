@@ -20,8 +20,8 @@ C --> V : cidades sem repetição, em ordem
 V -> V : preenche combo Cidade
 loop a cada tecla (KeyListener)
   Usuario -> V : digita no campo de pesquisa
-  V -> C : filtrar(lista, texto, tipo, cidade, inativos, ordenação)
-  C -> C : stream().filter(lambda)\n.sorted(Comparator escolhido no Map)
+  V -> C : filtrar(lista, texto, porDocumento, cidade, inativos, ordenação)
+  C -> C : for: guarda os clientes que batem com o filtro\nCollections.sort(lista, Comparator)
   C --> V : List<Cliente> filtrada
   V --> Usuario : JTable atualizada
 end

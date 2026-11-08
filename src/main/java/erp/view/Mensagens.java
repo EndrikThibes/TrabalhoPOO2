@@ -6,10 +6,7 @@ import java.awt.Component;
 import javax.swing.JOptionPane;
 
 /** Caixas de mensagem padronizadas usadas por todas as telas. */
-public final class Mensagens {
-
-    private Mensagens() {
-    }
+public class Mensagens {
 
     public static void info(Component pai, String mensagem) {
         JOptionPane.showMessageDialog(pai, mensagem, Empresa.NOME_SISTEMA, JOptionPane.INFORMATION_MESSAGE);
