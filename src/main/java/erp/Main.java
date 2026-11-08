@@ -1,6 +1,8 @@
 package erp;
 
 import erp.util.ConnectionFactory;
+import erp.view.TelaLogin;
+import erp.view.TelaPrincipal;
 import erp.util.Empresa;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
@@ -34,10 +36,18 @@ public class Main {
                         Empresa.NOME_SISTEMA, JOptionPane.ERROR_MESSAGE);
                 System.exit(1);
             }
-            // A tela de login entra na etapa 2.
-            JOptionPane.showMessageDialog(null,
-                    "Conexão com o banco OK.\nAs telas chegam na próxima etapa.",
-                    Empresa.NOME_SISTEMA, JOptionPane.INFORMATION_MESSAGE);
+            abrirLogin();
         });
+    }
+
+    /** Mostra o login e, se der certo, abre a tela principal. */
+    public static void abrirLogin() {
+        TelaLogin login = new TelaLogin(null, true);
+        login.setVisible(true); // modal: só continua quando o login fecha
+        if (login.getUsuarioAutenticado() != null) {
+            new TelaPrincipal().setVisible(true);
+        } else {
+            System.exit(0);
+        }
     }
 }
