@@ -1,0 +1,38 @@
+@startuml
+title Registrar entrada de mercadoria (Domenik)
+autonumber
+actor Usuario
+participant "TelaEntradaMercadoria\n(view)" as V
+participant "EstoqueController" as C
+participant "ProdutoDAO" as PD
+participant "EntradaEstoqueDAO" as D
+database "MySQL" as DB
+
+Usuario -> V : digita código do produto + Enter
+V -> C : buscarProduto(codigo)
+C -> PD : buscarPorCodigo(codigo)
+PD -> DB : SELECT ... FROM produto
+PD --> C : Produto
+C --> V : Produto
+V --> Usuario : mostra estoque e custo atual
+Usuario -> V : quantidade, custo + "Registrar entrada"
+V -> C : registrarEntrada(produto, fornecedor, qtd, custo)
+alt quantidade/custo inválidos
+  C --> V : ValidacaoException
+  V --> Usuario : aviso
+else
+  C -> D : inserir(entrada)
+  activate D
+  D -> DB : BEGIN
+  D -> DB : INSERT entrada_estoque
+  D -> DB : UPDATE produto SET estoque = estoque + qtd,\npreco_custo = custo
+  D -> DB : COMMIT
+  deactivate D
+  C --> V : EntradaEstoque
+  V -> C : listarEntradas()
+  C -> D : listarTodos()
+  D -> DB : SELECT entradas (JOIN produto, fornecedor)
+  C --> V : List<EntradaEstoque>
+  V --> Usuario : JTable atualizada
+end
+@enduml

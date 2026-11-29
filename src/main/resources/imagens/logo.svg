@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect x="0" y="0" width="512" height="512" rx="96" fill="#1F3A5F"/>
+  <!-- E -->
+  <g fill="#FFFFFF">
+    <rect x="46" y="150" width="32" height="170"/>
+    <rect x="46" y="150" width="110" height="32"/>
+    <rect x="46" y="219" width="88" height="32"/>
+    <rect x="46" y="288" width="110" height="32"/>
+  </g>
+  <!-- D -->
+  <path fill="#F2994A" fill-rule="evenodd"
+        d="M186 150 H241 A85 85 0 0 1 241 320 H186 Z M218 182 H241 A53 53 0 0 1 241 288 H218 Z"/>
+  <!-- E -->
+  <g fill="#FFFFFF">
+    <rect x="356" y="150" width="32" height="170"/>
+    <rect x="356" y="150" width="110" height="32"/>
+    <rect x="356" y="219" width="88" height="32"/>
+    <rect x="356" y="288" width="110" height="32"/>
+  </g>
+  <!-- base / nível -->
+  <rect x="46" y="356" width="420" height="12" rx="6" fill="#F2994A"/>
+</svg>

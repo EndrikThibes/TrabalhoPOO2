@@ -1,0 +1,42 @@
+@startuml
+title Emitir nota fiscal simulada (Endrik)
+autonumber
+actor Vendedor
+participant "TelaNotaFiscal\n(view)" as V
+participant "NotaFiscalController" as C
+participant "PedidoDAO" as PD
+participant "NotaFiscalDAO" as D
+participant "<<interface>>\nImpressora\n(ImpressoraSimulada)" as I
+database "MySQL" as DB
+
+Vendedor -> V : seleciona pedido na JTable
+V -> C : carregarPedido(id)
+C -> PD : buscarPorId(id)
+PD -> DB : SELECT pedido + itens
+PD --> C : Pedido
+C --> V : Pedido
+V -> V : txtPrevia = pedido.gerarTextoImpressao()
+Vendedor -> V : clica "Emitir nota fiscal"
+V -> C : emitir(pedido)
+alt pedido não está ABERTO
+  C --> V : ValidacaoException
+  V --> Vendedor : aviso
+else
+  C -> D : inserir(nota)
+  activate D
+  D -> DB : BEGIN
+  D -> DB : SELECT MAX(numero)+1 FOR UPDATE
+  D -> DB : INSERT nota_fiscal
+  D -> DB : UPDATE pedido SET status = 'FATURADO'
+  D -> DB : COMMIT
+  deactivate D
+  C --> V : NotaFiscal
+  V -> V : Timer enche a JProgressBar\n("Enviando para a impressora...")
+  V -> C : imprimir(nota)  (Imprimivel)
+  C -> I : imprimir(documento)
+  I -> I : grava impressoes/NF_....txt
+  I --> C : caminho do arquivo
+  C --> V : caminho
+  V --> Vendedor : "Nota impressa com sucesso"
+end
+@enduml
