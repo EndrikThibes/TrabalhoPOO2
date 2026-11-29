@@ -28,7 +28,7 @@ public class Cliente extends Pessoa implements Comparable<Cliente> {
     /** Ordem natural: nome em ordem alfabética, sem diferenciar maiúsculas. */
     @Override
     public int compareTo(Cliente outro) {
-        return String.CASE_INSENSITIVE_ORDER.compare(nome, outro.nome);
+        return nome.compareToIgnoreCase(outro.nome);
     }
 
     public TipoPessoa getTipoPessoa() { return tipoPessoa; }

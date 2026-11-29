@@ -24,7 +24,11 @@ public class RelatorioEstoqueBaixo implements Imprimivel {
     }
 
     public int getTotalProdutos() {
-        return produtosPorCategoria.values().stream().mapToInt(List::size).sum();
+        int total = 0;
+        for (List<Produto> lista : produtosPorCategoria.values()) {
+            total += lista.size();
+        }
+        return total;
     }
 
     @Override

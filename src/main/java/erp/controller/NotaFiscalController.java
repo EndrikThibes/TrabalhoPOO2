@@ -10,25 +10,31 @@ import erp.model.Imprimivel;
 import erp.model.NotaFiscal;
 import erp.model.Pedido;
 import erp.model.StatusPedido;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class NotaFiscalController {
 
     private final PedidoDAO pedidoDAO = new PedidoDAO();
     private final NotaFiscalDAO notaDAO = new NotaFiscalDAO();
-    /** Tipo da interface: trocar por uma impressora real não muda o resto do código. */
+    // a variável é do tipo da interface: se um dia trocar por uma impressora de verdade, o resto do código não muda
     private final Impressora impressora = new ImpressoraSimulada();
 
-    /** @param status null = todos */
+    // se o status for null, lista todos
     public List<Pedido> listarPedidos(StatusPedido status) {
         List<Pedido> todos = pedidoDAO.listarTodos();
         if (status == null) {
             return todos;
         }
-        return todos.stream().filter(p -> p.getStatus() == status).collect(Collectors.toList());
+        List<Pedido> filtrados = new ArrayList<>();
+        for (Pedido p : todos) {
+            if (p.getStatus() == status) {
+                filtrados.add(p);
+            }
+        }
+        return filtrados;
     }
 
     /** Número da nota de cada pedido faturado: id do pedido -> "série-número". */

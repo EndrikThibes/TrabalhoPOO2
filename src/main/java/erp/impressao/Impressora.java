@@ -10,10 +10,6 @@ public interface Impressora {
 
     String getNome();
 
-    /**
-     * Envia o documento para impressão.
-     *
-     * @return descrição de onde o documento foi parar (ex.: caminho do arquivo)
-     */
+    // envia o documento para impressão e retorna onde ele foi parar (ex.: caminho do arquivo)
     String imprimir(Imprimivel documento) throws ImpressaoException;
 }

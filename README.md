@@ -47,21 +47,21 @@ cole o conteúdo em <https://www.plantuml.com/plantuml> ou use o plugin PlantUML
 | Requisito | Onde |
 | --- | --- |
 | MVC | pacotes `erp.view`, `erp.controller`, `erp.model` |
-| DAO | `GenericDAO<T>`, `AbstractDAO<T>`, `ProdutoDAO`, `ClienteDAO`... |
+| DAO | interface `GenericDAO<T>` implementada por `ProdutoDAO`, `ClienteDAO`, `PedidoDAO`... |
 | Pacotes | `erp.model`, `erp.dao`, `erp.controller`, `erp.view`, `erp.exception`, `erp.impressao`, `erp.util` |
 | Modificador de escopo | `static`/`final` em `ConnectionFactory`, `Empresa`, `Sessao`, constantes |
-| Modificador de visibilidade | atributos `private`, `protected` em `Pessoa` e `AbstractDAO`, `public` nos controllers |
+| Modificador de visibilidade | atributos `private`, `protected` em `Pessoa` e `PessoaController`, `public` nos controllers |
 | Interface | `GenericDAO`, `Imprimivel`, `Impressora` |
-| Classe abstrata | `Pessoa`, `AbstractDAO`, `PessoaController` |
-| Herança | `Cliente`/`Fornecedor` → `Pessoa`; DAOs → `AbstractDAO`; `ClienteController`/`FornecedorController` → `PessoaController` |
+| Classe abstrata | `Pessoa`, `PessoaController` |
+| Herança | `Cliente`/`Fornecedor` → `Pessoa`; `ClienteController`/`FornecedorController` → `PessoaController` |
 | Polimorfismo | `validarDocumento()` (CPF/CNPJ no cliente, só CNPJ no fornecedor); `Impressora.imprimir(Imprimivel)` recebe `Pedido`, `NotaFiscal` ou `RelatorioEstoqueBaixo` |
 | List | itens do pedido, resultados das consultas |
-| Map | ordenações (`Map<String, Comparator>`), cache de produtos no pedido, notas por pedido, relatório por categoria (`EnumMap`), total por cliente (`TreeMap`) |
+| Map | notas por pedido (`HashMap`), relatório por categoria e total por cliente (`TreeMap`) |
 | Set | produtos já no pedido (`HashSet`), cidades do filtro (`TreeSet`) |
 | Swing / JTable | todas as telas; JTable nas consultas, pedido, nota, relatórios |
 | Listeners | `ActionListener`, `KeyListener`, `MouseListener`, `FocusListener`, `ItemListener`, `ChangeListener` (abas) |
 | Exceções | `ValidacaoException`, `EstoqueInsuficienteException`, `DAOException`, `ImpressaoException` |
-| Classe anônima / lambda | renderers das tabelas (classe anônima), listeners gerados pelo NetBeans, lambdas nos filtros, atalhos e `Timer` |
+| Classe anônima / lambda | renderers das tabelas (classe anônima), listeners gerados pelo NetBeans, lambdas nos Comparators, atalhos de teclado e `Timer` |
 | Comparable / Comparator | `Produto`, `Cliente`, `Fornecedor`, `Parcela` implementam `Comparable`; Comparators nos combos "Ordenar por" |
 | Banco (JDBC) | `ConnectionFactory` + `PreparedStatement`; transações em pedido, nota e entrada |
 
@@ -70,7 +70,7 @@ cole o conteúdo em <https://www.plantuml.com/plantuml> ou use o plugin PlantUML
 | Pacote | Conteúdo |
 | --- | --- |
 | `erp.model` | Entidades (`Pessoa` abstrata, `Cliente`, `Fornecedor`, `Produto`, `Pedido`, `ItemPedido`, `NotaFiscal`, `EntradaEstoque`, `Usuario`) e enums |
-| `erp.dao` | `GenericDAO<T>` (interface), `AbstractDAO<T>` (classe abstrata com JDBC) e um DAO por tabela |
+| `erp.dao` | `GenericDAO<T>` (interface) e um DAO por tabela, com JDBC (`PreparedStatement`) |
 | `erp.controller` | Regras de negócio e validações chamadas pelas telas |
 | `erp.view` | Telas (JFrame/JDialog Form do NetBeans) |
 | `erp.exception` | `ValidacaoException`, `EstoqueInsuficienteException`, `DAOException` |

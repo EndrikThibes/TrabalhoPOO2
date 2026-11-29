@@ -4,7 +4,6 @@ import erp.model.ItemPedido;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.NumberFormat;
-import java.text.ParseException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -12,15 +11,12 @@ import java.util.List;
 import java.util.Locale;
 
 /** Formatação de moeda, datas, documentos e do texto do cupom (48 colunas). */
-public final class Formatador {
+public class Formatador {
 
     public static final int COLUNAS_CUPOM = 48;
-    private static final Locale BRASIL = Locale.of("pt", "BR");
+    private static final Locale BRASIL = new Locale("pt", "BR");
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-
-    private Formatador() {
-    }
 
     public static String moeda(BigDecimal valor) {
         return NumberFormat.getCurrencyInstance(BRASIL).format(valor == null ? BigDecimal.ZERO : valor);
@@ -42,20 +38,20 @@ public final class Formatador {
         return nf.format(valor == null ? BigDecimal.ZERO : valor);
     }
 
-    /** Lê "1.234,56" ou "1234.56" digitado pelo usuário. */
-    public static BigDecimal lerDecimal(String texto) throws ParseException {
+    /**
+     * Converte o texto digitado ("1.234,56" ou "1234.56") em BigDecimal.
+     * Se o texto não for número, o new BigDecimal lança NumberFormatException.
+     */
+    public static BigDecimal lerDecimal(String texto) {
         if (texto == null || texto.isBlank()) {
             return BigDecimal.ZERO;
         }
         String t = texto.trim().replace("R$", "").trim();
         if (t.contains(",")) {
+            // formato brasileiro: tira o ponto de milhar e troca a vírgula por ponto
             t = t.replace(".", "").replace(",", ".");
         }
-        try {
-            return new BigDecimal(t);
-        } catch (NumberFormatException e) {
-            throw new ParseException("Número inválido: " + texto, 0);
-        }
+        return new BigDecimal(t);
     }
 
     public static String data(LocalDate data) {
@@ -70,10 +66,11 @@ public final class Formatador {
     public static String documento(String doc) {
         String d = ValidadorDocumento.somenteDigitos(doc);
         if (d.length() == 11) {
-            return d.replaceFirst("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");
+            return d.substring(0, 3) + "." + d.substring(3, 6) + "." + d.substring(6, 9) + "-" + d.substring(9);
         }
         if (d.length() == 14) {
-            return d.replaceFirst("(\\d{2})(\\d{3})(\\d{3})(\\d{4})(\\d{2})", "$1.$2.$3/$4-$5");
+            return d.substring(0, 2) + "." + d.substring(2, 5) + "." + d.substring(5, 8) + "/"
+                    + d.substring(8, 12) + "-" + d.substring(12);
         }
         return doc == null ? "" : doc;
     }

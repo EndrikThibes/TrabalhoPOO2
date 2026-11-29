@@ -6,135 +6,111 @@ import erp.model.FormaPagamento;
 import erp.model.ItemPedido;
 import erp.model.Pedido;
 import erp.model.StatusPedido;
-import erp.model.TipoPessoa;
+import erp.util.ConnectionFactory;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDate;
+import java.sql.Statement;
+import java.sql.Timestamp;
+import java.sql.Types;
+import java.util.ArrayList;
 import java.util.List;
 
-public class PedidoDAO extends AbstractDAO<Pedido> {
+public class PedidoDAO implements GenericDAO<Pedido> {
 
     private final ProdutoDAO produtoDAO = new ProdutoDAO();
     private final ClienteDAO clienteDAO = new ClienteDAO();
 
-    @Override
-    protected String getTabela() {
-        return "pedido";
-    }
-
-    @Override
-    protected String getSelectBase() {
-        return "SELECT t.*, c.nome AS cli_nome, c.cpf_cnpj AS cli_doc, c.tipo_pessoa AS cli_tipo "
-                + "FROM pedido t LEFT JOIN cliente c ON c.id = t.id_cliente";
-    }
-
-    @Override
-    protected String getOrdenacao() {
-        return "t.id DESC";
-    }
-
-    /** Monta o cabeçalho do pedido (sem itens) com um resumo do cliente. */
-    @Override
-    protected Pedido mapear(ResultSet rs) throws SQLException {
-        Pedido p = new Pedido();
-        p.setId(rs.getInt("id"));
-        int idCliente = rs.getInt("id_cliente");
-        if (!rs.wasNull()) {
-            Cliente c = new Cliente();
-            c.setId(idCliente);
-            c.setNome(rs.getString("cli_nome"));
-            c.setCpfCnpj(rs.getString("cli_doc"));
-            c.setTipoPessoa(TipoPessoa.porCodigo(rs.getString("cli_tipo").charAt(0)));
-            p.setCliente(c);
-        }
-        p.setDataEmissao(getDataHora(rs, "data_emissao"));
-        p.setFormaPagamento(getEnum(rs, "forma_pagamento", FormaPagamento.class));
-        p.setStatus(getEnum(rs, "status", StatusPedido.class));
-        p.setDesconto(rs.getBigDecimal("desconto"));
-        p.setObservacao(rs.getString("observacao"));
-        p.setValorTotalGravado(rs.getBigDecimal("valor_total"));
-        return p;
-    }
-
-    /** Busca o pedido completo: cliente com todos os dados e a lista de itens. */
-    @Override
-    public Pedido buscarPorId(int id) {
-        Pedido p = super.buscarPorId(id);
-        if (p != null) {
-            if (p.getCliente() != null) {
-                p.setCliente(clienteDAO.buscarPorId(p.getCliente().getId()));
-            }
-            carregarItens(p);
-        }
-        return p;
-    }
-
-    private void carregarItens(Pedido p) {
-        String sql = "SELECT * FROM pedido_item WHERE id_pedido = ? ORDER BY id";
-        try (Connection con = getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, p.getId());
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    ItemPedido item = new ItemPedido();
-                    item.setId(rs.getInt("id"));
-                    item.setProduto(produtoDAO.buscarPorId(rs.getInt("id_produto")));
-                    item.setQuantidade(rs.getBigDecimal("quantidade"));
-                    item.setPrecoUnitario(rs.getBigDecimal("preco_unitario"));
-                    item.setPercentualDesconto(rs.getBigDecimal("percentual_desconto"));
-                    p.adicionarItem(item);
-                }
-            }
-        } catch (SQLException e) {
-            throw traduzir(e);
-        }
-    }
+    private static final String SELECT = "SELECT p.*, c.nome AS nome_cliente FROM pedido p "
+            + "LEFT JOIN cliente c ON c.id = p.id_cliente ";
 
     /**
-     * Grava pedido, itens e baixa o estoque numa única transação:
-     * ou tudo é gravado, ou nada é (rollback).
+     * Grava o pedido, os itens e baixa o estoque usando uma transação:
+     * ou grava tudo, ou não grava nada (rollback).
      */
     @Override
     public void inserir(Pedido p) {
-        Connection con = getConnection();
-        try {
-            con.setAutoCommit(false);
-            int id = inserirRetornandoId(con, "INSERT INTO pedido (id_cliente, data_emissao, forma_pagamento, "
-                    + "desconto, valor_total, status, observacao) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                    p.getCliente() == null ? null : p.getCliente().getId(), p.getDataEmissao(),
-                    p.getFormaPagamento(), p.getDesconto(), p.getValorTotal(), p.getStatus(),
-                    vazioParaNull(p.getObservacao()));
-            for (ItemPedido item : p.getItens()) {
-                item.setId(inserirRetornandoId(con, "INSERT INTO pedido_item (id_pedido, id_produto, quantidade, "
-                        + "preco_unitario, percentual_desconto) VALUES (?, ?, ?, ?, ?)",
-                        id, item.getProduto().getId(), item.getQuantidade(), item.getPrecoUnitario(),
-                        item.getPercentualDesconto()));
-                // Só baixa se houver estoque suficiente (proteção contra duas vendas ao mesmo tempo)
-                int linhas = executar(con, "UPDATE produto SET estoque = estoque - ? WHERE id = ? AND estoque >= ?",
-                        item.getQuantidade(), item.getProduto().getId(), item.getQuantidade());
-                if (linhas == 0) {
-                    throw new DAOException("Estoque insuficiente para " + item.getProduto().getDescricao()
-                            + ". Atualize a tela e tente de novo.");
+        try (Connection con = ConnectionFactory.getConnection()) {
+            con.setAutoCommit(false); // começa a transação
+            try {
+                int idPedido = inserirPedido(con, p);
+                for (ItemPedido item : p.getItens()) {
+                    inserirItem(con, idPedido, item);
+                    baixarEstoque(con, item);
                 }
+                con.commit(); // deu tudo certo: confirma
+                p.setId(idPedido);
+            } catch (SQLException e) {
+                con.rollback(); // deu erro: desfaz tudo
+                throw e;
             }
-            con.commit();
-            p.setId(id);
         } catch (SQLException e) {
-            desfazer(con);
-            throw traduzir(e);
-        } catch (RuntimeException e) {
-            desfazer(con);
-            throw e;
-        } finally {
-            fechar(con);
+            throw new DAOException("Erro ao gravar o pedido: " + e.getMessage(), e);
         }
     }
 
-    /** Pedido gravado não muda itens; só observação. */
+    private int inserirPedido(Connection con, Pedido p) throws SQLException {
+        String sql = "INSERT INTO pedido (id_cliente, data_emissao, forma_pagamento, desconto, valor_total, "
+                + "status, observacao) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            if (p.getCliente() == null) {
+                ps.setNull(1, Types.INTEGER); // consumidor final
+            } else {
+                ps.setInt(1, p.getCliente().getId());
+            }
+            ps.setTimestamp(2, Timestamp.valueOf(p.getDataEmissao()));
+            ps.setString(3, p.getFormaPagamento().name());
+            ps.setBigDecimal(4, p.getDesconto());
+            ps.setBigDecimal(5, p.getValorTotal());
+            ps.setString(6, p.getStatus().name());
+            ps.setString(7, p.getObservacao());
+            ps.executeUpdate();
+
+            ResultSet rs = ps.getGeneratedKeys();
+            rs.next();
+            return rs.getInt(1);
+        }
+    }
+
+    private void inserirItem(Connection con, int idPedido, ItemPedido item) throws SQLException {
+        String sql = "INSERT INTO pedido_item (id_pedido, id_produto, quantidade, preco_unitario, "
+                + "percentual_desconto) VALUES (?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idPedido);
+            ps.setInt(2, item.getProduto().getId());
+            ps.setBigDecimal(3, item.getQuantidade());
+            ps.setBigDecimal(4, item.getPrecoUnitario());
+            ps.setBigDecimal(5, item.getPercentualDesconto());
+            ps.executeUpdate();
+        }
+    }
+
+    private void baixarEstoque(Connection con, ItemPedido item) throws SQLException {
+        // o "estoque >= ?" impede o estoque de ficar negativo
+        String sql = "UPDATE produto SET estoque = estoque - ? WHERE id = ? AND estoque >= ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setBigDecimal(1, item.getQuantidade());
+            ps.setInt(2, item.getProduto().getId());
+            ps.setBigDecimal(3, item.getQuantidade());
+            int linhas = ps.executeUpdate();
+            if (linhas == 0) {
+                throw new SQLException("Estoque insuficiente para " + item.getProduto().getDescricao() + ".");
+            }
+        }
+    }
+
+    // depois de gravado, o pedido só pode mudar a observação
     @Override
     public void atualizar(Pedido p) {
-        executar("UPDATE pedido SET observacao = ? WHERE id = ?", vazioParaNull(p.getObservacao()), p.getId());
+        try (Connection con = ConnectionFactory.getConnection();
+                PreparedStatement ps = con.prepareStatement("UPDATE pedido SET observacao = ? WHERE id = ?")) {
+            ps.setString(1, p.getObservacao());
+            ps.setInt(2, p.getId());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DAOException("Erro ao atualizar o pedido: " + e.getMessage(), e);
+        }
     }
 
     @Override
@@ -142,59 +118,117 @@ public class PedidoDAO extends AbstractDAO<Pedido> {
         throw new DAOException("Pedidos não são excluídos. Use Cancelar para devolver o estoque.");
     }
 
-    /** Cancela o pedido e devolve as quantidades ao estoque (transação). */
+    /** Cancela o pedido e devolve os produtos ao estoque (também em transação). */
     public void cancelar(Pedido p) {
-        Connection con = getConnection();
-        try {
+        Pedido completo = buscarPorId(p.getId());
+        try (Connection con = ConnectionFactory.getConnection()) {
             con.setAutoCommit(false);
-            int linhas = executar(con, "UPDATE pedido SET status = ? WHERE id = ? AND status <> ?",
-                    StatusPedido.CANCELADO, p.getId(), StatusPedido.CANCELADO);
-            if (linhas == 0) {
-                throw new DAOException("O pedido " + p.getId() + " já está cancelado.");
+            try {
+                try (PreparedStatement ps = con.prepareStatement("UPDATE pedido SET status = ? WHERE id = ?")) {
+                    ps.setString(1, StatusPedido.CANCELADO.name());
+                    ps.setInt(2, p.getId());
+                    ps.executeUpdate();
+                }
+                for (ItemPedido item : completo.getItens()) {
+                    try (PreparedStatement ps = con.prepareStatement(
+                            "UPDATE produto SET estoque = estoque + ? WHERE id = ?")) {
+                        ps.setBigDecimal(1, item.getQuantidade());
+                        ps.setInt(2, item.getProduto().getId());
+                        ps.executeUpdate();
+                    }
+                }
+                try (PreparedStatement ps = con.prepareStatement(
+                        "UPDATE nota_fiscal SET status = 'CANCELADA' WHERE id_pedido = ?")) {
+                    ps.setInt(1, p.getId());
+                    ps.executeUpdate();
+                }
+                con.commit();
+                p.setStatus(StatusPedido.CANCELADO);
+            } catch (SQLException e) {
+                con.rollback();
+                throw e;
             }
-            executar(con, "UPDATE produto pr JOIN pedido_item i ON i.id_produto = pr.id "
-                    + "SET pr.estoque = pr.estoque + i.quantidade WHERE i.id_pedido = ?", p.getId());
-            executar(con, "UPDATE nota_fiscal SET status = 'CANCELADA' WHERE id_pedido = ?", p.getId());
-            con.commit();
-            p.setStatus(StatusPedido.CANCELADO);
         } catch (SQLException e) {
-            desfazer(con);
-            throw traduzir(e);
-        } catch (RuntimeException e) {
-            desfazer(con);
-            throw e;
-        } finally {
-            fechar(con);
+            throw new DAOException("Erro ao cancelar o pedido: " + e.getMessage(), e);
         }
     }
 
-    public List<Pedido> listarPorPeriodo(LocalDate inicio, LocalDate fim) {
-        return consultar(getSelectBase() + " WHERE t.data_emissao >= ? AND t.data_emissao < ? ORDER BY t.id DESC",
-                inicio.atStartOfDay(), fim.plusDays(1).atStartOfDay());
+    /** Busca o pedido completo: com todos os dados do cliente e a lista de itens. */
+    @Override
+    public Pedido buscarPorId(int id) {
+        List<Pedido> lista = consultar(SELECT + "WHERE p.id = ?", id);
+        if (lista.isEmpty()) {
+            return null;
+        }
+        Pedido p = lista.get(0);
+        if (p.getCliente() != null) {
+            p.setCliente(clienteDAO.buscarPorId(p.getCliente().getId()));
+        }
+        carregarItens(p);
+        return p;
     }
 
-    public List<Pedido> listarPorStatus(StatusPedido status) {
-        return consultar(getSelectBase() + " WHERE t.status = ? ORDER BY t.id DESC", status);
-    }
-
-    public List<Pedido> listarPorCliente(int idCliente) {
-        return consultar(getSelectBase() + " WHERE t.id_cliente = ? ORDER BY t.id DESC", idCliente);
-    }
-
-    static void desfazer(Connection con) {
-        try {
-            con.rollback();
-        } catch (SQLException ignorada) {
-            // a exceção original é mais importante
+    private void carregarItens(Pedido p) {
+        String sql = "SELECT * FROM pedido_item WHERE id_pedido = ? ORDER BY id";
+        try (Connection con = ConnectionFactory.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, p.getId());
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                ItemPedido item = new ItemPedido();
+                item.setId(rs.getInt("id"));
+                item.setProduto(produtoDAO.buscarPorId(rs.getInt("id_produto")));
+                item.setQuantidade(rs.getBigDecimal("quantidade"));
+                item.setPrecoUnitario(rs.getBigDecimal("preco_unitario"));
+                item.setPercentualDesconto(rs.getBigDecimal("percentual_desconto"));
+                p.adicionarItem(item);
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erro ao carregar os itens do pedido: " + e.getMessage(), e);
         }
     }
 
-    static void fechar(Connection con) {
-        try {
-            con.setAutoCommit(true);
-            con.close();
-        } catch (SQLException ignorada) {
-            // nada a fazer
+    /** Lista os pedidos sem os itens (só o cabeçalho e o nome do cliente). */
+    @Override
+    public List<Pedido> listarTodos() {
+        return consultar(SELECT + "ORDER BY p.id DESC", null);
+    }
+
+    private List<Pedido> consultar(String sql, Object filtro) {
+        List<Pedido> lista = new ArrayList<>();
+        try (Connection con = ConnectionFactory.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+            if (filtro != null) {
+                ps.setObject(1, filtro);
+            }
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                lista.add(montarPedido(rs));
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erro ao consultar pedidos: " + e.getMessage(), e);
         }
+        return lista;
+    }
+
+    private Pedido montarPedido(ResultSet rs) throws SQLException {
+        Pedido p = new Pedido();
+        p.setId(rs.getInt("id"));
+        p.setDataEmissao(rs.getTimestamp("data_emissao").toLocalDateTime());
+        p.setFormaPagamento(FormaPagamento.valueOf(rs.getString("forma_pagamento")));
+        p.setStatus(StatusPedido.valueOf(rs.getString("status")));
+        p.setDesconto(rs.getBigDecimal("desconto"));
+        p.setObservacao(rs.getString("observacao"));
+        p.setValorTotalGravado(rs.getBigDecimal("valor_total"));
+
+        // aqui o cliente vem só com id e nome; o buscarPorId carrega o resto
+        int idCliente = rs.getInt("id_cliente");
+        if (idCliente != 0) {
+            Cliente c = new Cliente();
+            c.setId(idCliente);
+            c.setNome(rs.getString("nome_cliente"));
+            p.setCliente(c);
+        }
+        return p;
     }
 }
