@@ -39,8 +39,7 @@ abra o arquivo e use a aba *Design* para arrastar componentes. A lógica fica no
 
 A divisão é só uma sugestão; troquem à vontade.
 
-Os diagramas estão em [`docs/diagramas`](docs/diagramas) no formato PlantUML (`.puml`). Para gerar a imagem,
-cole o conteúdo em <https://www.plantuml.com/plantuml> ou use o plugin PlantUML do NetBeans/VS Code.
+Os diagramas de sequência ficam em um PDF separado, usado na apresentação, e não fazem parte do código.
 
 ## Onde está cada requisito técnico
 
