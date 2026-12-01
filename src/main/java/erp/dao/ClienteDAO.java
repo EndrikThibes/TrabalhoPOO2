@@ -57,7 +57,6 @@ public class ClienteDAO implements GenericDAO<Cliente> {
         }
     }
 
-    // os 15 primeiros "?" são iguais no INSERT e no UPDATE
     private void preencherCampos(PreparedStatement ps, Cliente c) throws SQLException {
         Endereco e = c.getEndereco();
         ps.setString(1, String.valueOf(c.getTipoPessoa().getCodigo()));
@@ -103,7 +102,6 @@ public class ClienteDAO implements GenericDAO<Cliente> {
         return consultar("SELECT * FROM cliente ORDER BY nome", null);
     }
 
-    // verifica se outro cliente (com id diferente) já tem esse CPF/CNPJ
     public boolean existeDocumento(String cpfCnpj, int idIgnorado) {
         List<Cliente> lista = consultar("SELECT * FROM cliente WHERE cpf_cnpj = ?", cpfCnpj);
         for (Cliente c : lista) {
@@ -114,8 +112,6 @@ public class ClienteDAO implements GenericDAO<Cliente> {
         return false;
     }
 
-    // cidades dos clientes, para o filtro da consulta.
-    // TreeSet: não deixa repetir e já fica em ordem alfabética
     public Set<String> listarCidades() {
         Set<String> cidades = new TreeSet<>();
         try (Connection con = ConnectionFactory.getConnection();

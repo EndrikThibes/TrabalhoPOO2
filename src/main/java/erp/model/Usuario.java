@@ -4,7 +4,6 @@ public class Usuario {
 
     private int id;
     private String login;
-    /** Hash SHA-256 da senha (nunca a senha em texto puro). */
     private String senhaHash;
     private String nome;
     private Perfil perfil = Perfil.VENDEDOR;

@@ -8,14 +8,10 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
-/**
- * Ponto de entrada do sistema. Confere a conexão com o banco e abre a primeira tela.
- */
 public class Main {
 
     public static void main(String[] args) {
         try {
-            // Nimbus: o mesmo visual que o NetBeans coloca nos JFrame Form
             for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
                     UIManager.setLookAndFeel(info.getClassName());
@@ -23,7 +19,6 @@ public class Main {
                 }
             }
         } catch (Exception e) {
-            // se não der, segue com o visual padrão do Java
         }
 
         SwingUtilities.invokeLater(() -> {
@@ -40,10 +35,9 @@ public class Main {
         });
     }
 
-    /** Mostra o login e, se der certo, abre a tela principal. */
     public static void abrirLogin() {
         TelaLogin login = new TelaLogin(null, true);
-        login.setVisible(true); // modal: só continua quando o login fecha
+        login.setVisible(true);
         if (login.getUsuarioAutenticado() != null) {
             new TelaPrincipal().setVisible(true);
         } else {

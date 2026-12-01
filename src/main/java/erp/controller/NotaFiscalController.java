@@ -19,10 +19,8 @@ public class NotaFiscalController {
 
     private final PedidoDAO pedidoDAO = new PedidoDAO();
     private final NotaFiscalDAO notaDAO = new NotaFiscalDAO();
-    // a variável é do tipo da interface: se um dia trocar por uma impressora de verdade, o resto do código não muda
     private final Impressora impressora = new ImpressoraSimulada();
 
-    // se o status for null, lista todos
     public List<Pedido> listarPedidos(StatusPedido status) {
         List<Pedido> todos = pedidoDAO.listarTodos();
         if (status == null) {
@@ -37,7 +35,6 @@ public class NotaFiscalController {
         return filtrados;
     }
 
-    /** Número da nota de cada pedido faturado: id do pedido -> "série-número". */
     public Map<Integer, String> mapaNotasPorPedido() {
         Map<Integer, String> mapa = new HashMap<>();
         for (NotaFiscal nf : notaDAO.listarTodos()) {
@@ -54,7 +51,6 @@ public class NotaFiscalController {
         return notaDAO.buscarPorPedido(idPedido);
     }
 
-    /** Emite a nota de um pedido em aberto. */
     public NotaFiscal emitir(Pedido pedido) throws ValidacaoException {
         if (pedido == null) {
             throw new ValidacaoException("Selecione um pedido.");
@@ -76,7 +72,6 @@ public class NotaFiscalController {
         return impressora.getNome();
     }
 
-    /** Envia qualquer documento imprimível (nota ou pedido) para a impressora. */
     public String imprimir(Imprimivel documento) throws ImpressaoException {
         return impressora.imprimir(documento);
     }

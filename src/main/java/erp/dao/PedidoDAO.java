@@ -25,24 +25,20 @@ public class PedidoDAO implements GenericDAO<Pedido> {
     private static final String SELECT = "SELECT p.*, c.nome AS nome_cliente FROM pedido p "
             + "LEFT JOIN cliente c ON c.id = p.id_cliente ";
 
-    /**
-     * Grava o pedido, os itens e baixa o estoque usando uma transação:
-     * ou grava tudo, ou não grava nada (rollback).
-     */
     @Override
     public void inserir(Pedido p) {
         try (Connection con = ConnectionFactory.getConnection()) {
-            con.setAutoCommit(false); // começa a transação
+            con.setAutoCommit(false);
             try {
                 int idPedido = inserirPedido(con, p);
                 for (ItemPedido item : p.getItens()) {
                     inserirItem(con, idPedido, item);
                     baixarEstoque(con, item);
                 }
-                con.commit(); // deu tudo certo: confirma
+                con.commit();
                 p.setId(idPedido);
             } catch (SQLException e) {
-                con.rollback(); // deu erro: desfaz tudo
+                con.rollback();
                 throw e;
             }
         } catch (SQLException e) {
@@ -55,7 +51,7 @@ public class PedidoDAO implements GenericDAO<Pedido> {
                 + "status, observacao) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             if (p.getCliente() == null) {
-                ps.setNull(1, Types.INTEGER); // consumidor final
+                ps.setNull(1, Types.INTEGER);
             } else {
                 ps.setInt(1, p.getCliente().getId());
             }
@@ -87,7 +83,6 @@ public class PedidoDAO implements GenericDAO<Pedido> {
     }
 
     private void baixarEstoque(Connection con, ItemPedido item) throws SQLException {
-        // o "estoque >= ?" impede o estoque de ficar negativo
         String sql = "UPDATE produto SET estoque = estoque - ? WHERE id = ? AND estoque >= ?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setBigDecimal(1, item.getQuantidade());
@@ -100,7 +95,6 @@ public class PedidoDAO implements GenericDAO<Pedido> {
         }
     }
 
-    // depois de gravado, o pedido só pode mudar a observação
     @Override
     public void atualizar(Pedido p) {
         try (Connection con = ConnectionFactory.getConnection();
@@ -118,7 +112,6 @@ public class PedidoDAO implements GenericDAO<Pedido> {
         throw new DAOException("Pedidos não são excluídos. Use Cancelar para devolver o estoque.");
     }
 
-    /** Cancela o pedido e devolve os produtos ao estoque (também em transação). */
     public void cancelar(Pedido p) {
         Pedido completo = buscarPorId(p.getId());
         try (Connection con = ConnectionFactory.getConnection()) {
@@ -153,7 +146,6 @@ public class PedidoDAO implements GenericDAO<Pedido> {
         }
     }
 
-    /** Busca o pedido completo: com todos os dados do cliente e a lista de itens. */
     @Override
     public Pedido buscarPorId(int id) {
         List<Pedido> lista = consultar(SELECT + "WHERE p.id = ?", id);
@@ -188,7 +180,6 @@ public class PedidoDAO implements GenericDAO<Pedido> {
         }
     }
 
-    /** Lista os pedidos sem os itens (só o cabeçalho e o nome do cliente). */
     @Override
     public List<Pedido> listarTodos() {
         return consultar(SELECT + "ORDER BY p.id DESC", null);
@@ -221,7 +212,6 @@ public class PedidoDAO implements GenericDAO<Pedido> {
         p.setObservacao(rs.getString("observacao"));
         p.setValorTotalGravado(rs.getBigDecimal("valor_total"));
 
-        // aqui o cliente vem só com id e nome; o buscarPorId carrega o resto
         int idCliente = rs.getInt("id_cliente");
         if (idCliente != 0) {
             Cliente c = new Cliente();

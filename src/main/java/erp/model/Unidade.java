@@ -1,8 +1,5 @@
 package erp.model;
 
-/**
- * Unidades de medida usadas na venda de material de construção.
- */
 public enum Unidade {
     UN("Unidade"),
     KG("Quilograma"),

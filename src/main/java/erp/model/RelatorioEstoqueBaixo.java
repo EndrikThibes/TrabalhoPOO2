@@ -6,10 +6,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Relatório de produtos com estoque baixo, agrupado por categoria.
- * Também é Imprimivel: vai para a mesma impressora da nota fiscal.
- */
 public class RelatorioEstoqueBaixo implements Imprimivel {
 
     private final Map<Categoria, List<Produto>> produtosPorCategoria;

@@ -11,7 +11,6 @@ public class Cliente extends Pessoa implements Comparable<Cliente> {
     private BigDecimal limiteCredito = BigDecimal.ZERO;
     private LocalDate dataCadastro = LocalDate.now();
 
-    /** Cliente pode ser pessoa física (CPF) ou jurídica (CNPJ). */
     @Override
     public boolean validarDocumento() {
         if (tipoPessoa == TipoPessoa.FISICA) {
@@ -25,7 +24,6 @@ public class Cliente extends Pessoa implements Comparable<Cliente> {
         return "Cliente - " + tipoPessoa;
     }
 
-    /** Ordem natural: nome em ordem alfabética, sem diferenciar maiúsculas. */
     @Override
     public int compareTo(Cliente outro) {
         return nome.compareToIgnoreCase(outro.nome);

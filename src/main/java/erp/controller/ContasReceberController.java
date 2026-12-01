@@ -14,10 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Contas a receber SIMULADO: monta as parcelas em memória a partir dos
- * pedidos no crediário (3x, a cada 30 dias). Pagamentos não são gravados.
- */
 public class ContasReceberController {
 
     public static final int PARCELAS = 3;
@@ -32,7 +28,7 @@ public class ContasReceberController {
                 gerarParcelas(p);
             }
         }
-        Collections.sort(parcelas); // usa o compareTo da Parcela (Comparable): por vencimento
+        Collections.sort(parcelas);
         return parcelas;
     }
 
@@ -43,13 +39,12 @@ public class ContasReceberController {
         for (int i = 1; i <= PARCELAS; i++) {
             BigDecimal valor = valorParcela;
             if (i == 1) {
-                valor = valorParcela.add(resto); // os centavos que sobram vão na 1ª parcela
+                valor = valorParcela.add(resto);
             }
             parcelas.add(new Parcela(p, i, PARCELAS, p.getDataEmissao().toLocalDate().plusDays(30L * i), valor));
         }
     }
 
-    /** Total em aberto por cliente (TreeMap: nomes em ordem alfabética). */
     public Map<String, BigDecimal> totalEmAbertoPorCliente() {
         Map<String, BigDecimal> mapa = new TreeMap<>();
         for (Parcela parcela : parcelas) {
@@ -76,7 +71,6 @@ public class ContasReceberController {
         return total;
     }
 
-    /** Baixa simulada: só marca em memória. */
     public void registrarPagamento(Parcela parcela) {
         parcela.setPaga(true);
     }

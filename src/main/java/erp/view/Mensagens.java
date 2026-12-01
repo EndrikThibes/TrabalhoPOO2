@@ -5,7 +5,6 @@ import erp.util.Empresa;
 import java.awt.Component;
 import javax.swing.JOptionPane;
 
-/** Caixas de mensagem padronizadas usadas por todas as telas. */
 public class Mensagens {
 
     public static void info(Component pai, String mensagem) {
@@ -20,7 +19,6 @@ public class Mensagens {
         JOptionPane.showMessageDialog(pai, mensagem, Empresa.NOME_SISTEMA, JOptionPane.ERROR_MESSAGE);
     }
 
-    /** Erro de validação é aviso (o usuário corrige); qualquer outro é erro. */
     public static void erro(Component pai, Exception e) {
         if (e instanceof ValidacaoException) {
             aviso(pai, e.getMessage());

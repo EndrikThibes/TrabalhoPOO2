@@ -4,7 +4,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-/** Gera o hash das senhas para não guardar senha em texto puro no banco. */
 public class Seguranca {
 
     public static String sha256(String texto) {

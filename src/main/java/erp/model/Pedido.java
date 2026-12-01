@@ -16,10 +16,8 @@ public class Pedido implements Imprimivel {
     private LocalDateTime dataEmissao = LocalDateTime.now();
     private FormaPagamento formaPagamento = FormaPagamento.DINHEIRO;
     private StatusPedido status = StatusPedido.ABERTO;
-    /** Desconto em R$ no total do pedido. */
     private BigDecimal desconto = BigDecimal.ZERO;
     private String observacao;
-    /** Total lido do banco nas listagens (que não carregam os itens). */
     private BigDecimal valorTotalGravado;
     private final List<ItemPedido> itens = new ArrayList<>();
 
@@ -31,7 +29,6 @@ public class Pedido implements Imprimivel {
         itens.remove(item);
     }
 
-    /** Lista somente leitura: itens só entram e saem pelos métodos acima. */
     public List<ItemPedido> getItens() {
         return Collections.unmodifiableList(itens);
     }

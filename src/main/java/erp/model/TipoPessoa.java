@@ -22,7 +22,6 @@ public enum TipoPessoa {
         return documento;
     }
 
-    /** Converte o código gravado no banco ('F' ou 'J') para o enum. */
     public static TipoPessoa porCodigo(char codigo) {
         for (TipoPessoa t : values()) {
             if (t.codigo == Character.toUpperCase(codigo)) {

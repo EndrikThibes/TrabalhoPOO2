@@ -9,7 +9,6 @@ public class ItemPedido {
     private Produto produto;
     private BigDecimal quantidade = BigDecimal.ONE;
     private BigDecimal precoUnitario = BigDecimal.ZERO;
-    /** Desconto do item em %. */
     private BigDecimal percentualDesconto = BigDecimal.ZERO;
 
     public ItemPedido() {
@@ -21,7 +20,6 @@ public class ItemPedido {
         this.precoUnitario = produto.getPrecoVenda();
     }
 
-    /** quantidade x preço, menos o desconto do item. */
     public BigDecimal getSubtotal() {
         BigDecimal bruto = quantidade.multiply(precoUnitario);
         BigDecimal desconto = bruto.multiply(percentualDesconto)

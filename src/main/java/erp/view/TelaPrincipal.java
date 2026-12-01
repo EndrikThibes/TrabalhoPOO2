@@ -7,9 +7,6 @@ import erp.util.Sessao;
 import java.time.LocalDate;
 import javax.swing.JFrame;
 
-/**
- * Janela principal: menu no topo, atalhos à esquerda e barra de status embaixo.
- */
 public class TelaPrincipal extends javax.swing.JFrame {
 
     public TelaPrincipal() {
@@ -58,10 +55,6 @@ public class TelaPrincipal extends javax.swing.JFrame {
         }
     }
 
-    /**
-     * Método criado pelo editor visual do NetBeans (aba Design).
-     * Não mexer aqui no código: ele é gerado de novo toda vez que a tela muda.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

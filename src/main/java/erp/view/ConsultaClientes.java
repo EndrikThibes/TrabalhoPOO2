@@ -17,10 +17,6 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Consulta de clientes: pesquisa por nome ou CPF/CNPJ, filtro por cidade
- * (lista de cidades vem de um Set) e ordenação por Comparators.
- */
 public class ConsultaClientes extends javax.swing.JDialog {
 
     private final ClienteController controller = new ClienteController();
@@ -28,14 +24,12 @@ public class ConsultaClientes extends javax.swing.JDialog {
     private List<Cliente> exibidos = new ArrayList<>();
     private final boolean modoSelecao;
     private Cliente clienteSelecionado;
-    /** Evita filtrar enquanto os combos ainda estão sendo preenchidos. */
     private boolean carregando = true;
 
     public ConsultaClientes(java.awt.Frame parent, boolean modal) {
         this(parent, modal, false);
     }
 
-    // modoSelecao = true quando outra tela (ex.: pedido) abre a consulta para escolher um cliente
     public ConsultaClientes(java.awt.Frame parent, boolean modal, boolean modoSelecao) {
         super(parent, modal);
         this.modoSelecao = modoSelecao;
@@ -81,7 +75,7 @@ public class ConsultaClientes extends javax.swing.JDialog {
             todos = controller.listarTodos();
             cbCidade.removeAllItems();
             cbCidade.addItem("Todas");
-            for (String cidade : controller.listarCidades()) { // TreeSet: sem repetição e em ordem
+            for (String cidade : controller.listarCidades()) {
                 cbCidade.addItem(cidade);
             }
             if (cidadeAtual != null) {
@@ -139,7 +133,6 @@ public class ConsultaClientes extends javax.swing.JDialog {
         dispose();
     }
 
-    /** Cliente escolhido no modo seleção (ou null). */
     public Cliente getClienteSelecionado() {
         return clienteSelecionado;
     }
@@ -152,10 +145,6 @@ public class ConsultaClientes extends javax.swing.JDialog {
         }
     }
 
-    /**
-     * Método criado pelo editor visual do NetBeans (aba Design).
-     * Não mexer aqui no código: ele é gerado de novo toda vez que a tela muda.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

@@ -17,7 +17,6 @@ public class Produto implements Comparable<Produto> {
     private BigDecimal estoqueMinimo = BigDecimal.ZERO;
     private boolean ativo = true;
 
-    /** Markup em %: quanto o preço de venda está acima do custo. */
     public BigDecimal calcularMarkup() {
         if (precoCusto == null || precoCusto.signum() == 0 || precoVenda == null) {
             return BigDecimal.ZERO;
@@ -27,7 +26,6 @@ public class Produto implements Comparable<Produto> {
                 .divide(precoCusto, 2, RoundingMode.HALF_UP);
     }
 
-    /** Preço de venda sugerido a partir do custo e de um markup em %. */
     public static BigDecimal precoPorMarkup(BigDecimal custo, BigDecimal markupPercentual) {
         BigDecimal fator = BigDecimal.ONE.add(markupPercentual.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
         return custo.multiply(fator).setScale(2, RoundingMode.HALF_UP);
@@ -41,7 +39,6 @@ public class Produto implements Comparable<Produto> {
         return estoque.compareTo(quantidade) >= 0;
     }
 
-    /** Ordem natural: descrição em ordem alfabética. */
     @Override
     public int compareTo(Produto outro) {
         return descricao.compareToIgnoreCase(outro.descricao);

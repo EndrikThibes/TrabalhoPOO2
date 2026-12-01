@@ -20,7 +20,6 @@ public class FornecedorController extends PessoaController {
         return fornecedorDAO.buscarPorId(id);
     }
 
-    /** Pesquisa por razão social, nome fantasia ou começo do CNPJ, em ordem alfabética. */
     public List<Fornecedor> filtrar(List<Fornecedor> fornecedores, String texto, boolean incluirInativos) {
         String busca = texto == null ? "" : texto.trim().toLowerCase();
         String digitos = ValidadorDocumento.somenteDigitos(busca);
@@ -38,7 +37,7 @@ public class FornecedorController extends PessoaController {
                 resultado.add(f);
             }
         }
-        Collections.sort(resultado); // compareTo do Fornecedor (Comparable): por razão social
+        Collections.sort(resultado);
         return resultado;
     }
 

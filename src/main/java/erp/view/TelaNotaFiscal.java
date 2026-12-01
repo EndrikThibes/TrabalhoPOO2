@@ -18,17 +18,11 @@ import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.Timer;
 
-/**
- * Emissão de nota fiscal SIMULADA. A loja é física: o sistema monta o cupom,
- * mostra a prévia e finge enviar para a impressora (barra de progresso + arquivo .txt).
- */
 public class TelaNotaFiscal extends javax.swing.JDialog {
 
     private final NotaFiscalController controller = new NotaFiscalController();
     private List<Pedido> pedidos = new ArrayList<>();
-    /** Pedido selecionado, já com itens carregados. */
     private Pedido pedidoAtual;
-    /** Documento que aparece na prévia (nota, se já existir, senão o pedido). */
     private Imprimivel documentoAtual;
     private Timer timerImpressao;
 
@@ -95,7 +89,7 @@ public class TelaNotaFiscal extends javax.swing.JDialog {
         try {
             pedidoAtual = controller.carregarPedido(pedidos.get(linha).getId());
             NotaFiscal nf = controller.buscarNota(pedidoAtual.getId());
-            documentoAtual = nf != null ? nf : pedidoAtual; // polimorfismo: os dois são Imprimivel
+            documentoAtual = nf != null ? nf : pedidoAtual;
             txtPrevia.setText(documentoAtual.gerarTextoImpressao());
             txtPrevia.setCaretPosition(0);
             atualizarBotoes();
@@ -124,7 +118,6 @@ public class TelaNotaFiscal extends javax.swing.JDialog {
         }
     }
 
-    /** Simula o envio: a barra enche aos poucos e no fim o arquivo é gravado. */
     private void enviarParaImpressora(Imprimivel documento) {
         barraProgresso.setValue(0);
         lblSituacaoImpressao.setText("Enviando " + documento.getTituloImpressao() + " para a impressora...");
@@ -154,10 +147,6 @@ public class TelaNotaFiscal extends javax.swing.JDialog {
         selecionarPedido(idPedido);
     }
 
-    /**
-     * Método criado pelo editor visual do NetBeans (aba Design).
-     * Não mexer aqui no código: ele é gerado de novo toda vez que a tela muda.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

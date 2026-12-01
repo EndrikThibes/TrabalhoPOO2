@@ -24,16 +24,11 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Pedido de venda (inspirado no "Pedido de Clientes" do Panorama).
- * Monta os itens, confere estoque e crédito e, ao gravar, baixa o estoque.
- */
 public class TelaPedido extends javax.swing.JDialog {
 
     private final PedidoController controller = new PedidoController();
     private Pedido pedido;
     private Cliente cliente;
-    /** Produto escolhido na linha "Adicionar produto". */
     private Produto produtoAtual;
 
     public TelaPedido(java.awt.Frame parent, boolean modal) {
@@ -75,7 +70,6 @@ public class TelaPedido extends javax.swing.JDialog {
         txtCodCliente.requestFocus();
     }
 
-    /** Mostra os itens, totais e habilita/desabilita botões conforme a situação. */
     private void atualizarTela() {
         DefaultTableModel modelo = (DefaultTableModel) tabelaItens.getModel();
         modelo.setRowCount(0);
@@ -106,8 +100,6 @@ public class TelaPedido extends javax.swing.JDialog {
         btnImprimir.setEnabled(!pedido.getItens().isEmpty());
         btnEmitirNota.setEnabled(!emEdicao && status == StatusPedido.ABERTO);
     }
-
-    // ---------- cliente ----------
 
     private void buscarClientePorCodigo() {
         String texto = txtCodCliente.getText().trim();
@@ -145,8 +137,6 @@ public class TelaPedido extends javax.swing.JDialog {
         txtDocCliente.setText(c.getCpfCnpj());
         txtCodProduto.requestFocus();
     }
-
-    // ---------- itens ----------
 
     private void buscarProdutoPorCodigo() {
         if (txtCodProduto.getText().isBlank()) {
@@ -210,7 +200,7 @@ public class TelaPedido extends javax.swing.JDialog {
             limparProduto();
             atualizarTela();
             txtCodProduto.requestFocus();
-        } catch (ValidacaoException e) { // inclui EstoqueInsuficienteException
+        } catch (ValidacaoException e) {
             Mensagens.aviso(this, e.getMessage());
             txtQuantidade.requestFocus();
             txtQuantidade.selectAll();
@@ -244,8 +234,6 @@ public class TelaPedido extends javax.swing.JDialog {
         }
         atualizarTela();
     }
-
-    // ---------- ações do pedido ----------
 
     private void gravar() {
         try {
@@ -291,7 +279,6 @@ public class TelaPedido extends javax.swing.JDialog {
         }
     }
 
-    /** Mostra um pedido já gravado (somente leitura). */
     public void mostrarPedido(Pedido p) {
         pedido = p;
         cliente = p.getCliente();
@@ -342,10 +329,6 @@ public class TelaPedido extends javax.swing.JDialog {
         }
     }
 
-    /**
-     * Método criado pelo editor visual do NetBeans (aba Design).
-     * Não mexer aqui no código: ele é gerado de novo toda vez que a tela muda.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

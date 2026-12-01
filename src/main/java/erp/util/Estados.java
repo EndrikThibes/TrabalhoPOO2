@@ -1,6 +1,5 @@
 package erp.util;
 
-/** Siglas das unidades federativas, para os combos de endereço. */
 public class Estados {
 
     public static final String[] UFS = {

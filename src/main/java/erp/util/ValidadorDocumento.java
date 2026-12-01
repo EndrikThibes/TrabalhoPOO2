@@ -1,13 +1,11 @@
 package erp.util;
 
-/** Validação de CPF e CNPJ pelos dígitos verificadores. */
 public class ValidadorDocumento {
 
     public static String somenteDigitos(String texto) {
         if (texto == null) {
             return "";
         }
-        // percorre o texto e guarda só os números (tira ponto, traço, barra...)
         String digitos = "";
         for (int i = 0; i < texto.length(); i++) {
             if (Character.isDigit(texto.charAt(i))) {
@@ -62,6 +60,6 @@ public class ValidadorDocumento {
                 return false;
             }
         }
-        return true; // ex.: 111.111.111-11 passa no cálculo, mas não é um CPF válido
+        return true;
     }
 }

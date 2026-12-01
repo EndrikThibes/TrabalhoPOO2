@@ -2,16 +2,12 @@ package erp.model;
 
 import erp.util.ValidadorDocumento;
 
-/**
- * Fornecedor da loja. O campo "nome" herdado de Pessoa guarda a razão social.
- */
 public class Fornecedor extends Pessoa implements Comparable<Fornecedor> {
 
     private String nomeFantasia;
     private String inscricaoEstadual;
     private String contato;
 
-    /** Fornecedor é sempre empresa: só aceita CNPJ. */
     @Override
     public boolean validarDocumento() {
         return ValidadorDocumento.cnpjValido(cpfCnpj);

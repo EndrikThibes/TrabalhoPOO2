@@ -39,7 +39,6 @@ public class Endereco {
     public String getUf() { return uf; }
     public void setUf(String uf) { this.uf = uf; }
 
-    /** Endereço em uma linha, ex.: "Rua das Flores, 120 - Centro - Joinville/SC". */
     public String formatado() {
         StringBuilder sb = new StringBuilder();
         if (logradouro != null && !logradouro.isBlank()) {

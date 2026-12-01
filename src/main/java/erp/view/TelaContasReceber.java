@@ -19,10 +19,6 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Contas a receber SIMULADO (mock), só para a apresentação: as parcelas
- * são geradas em memória a partir dos pedidos no crediário.
- */
 public class TelaContasReceber extends javax.swing.JDialog {
 
     private final ContasReceberController controller = new ContasReceberController();
@@ -48,9 +44,9 @@ public class TelaContasReceber extends javax.swing.JDialog {
                 setHorizontalAlignment(coluna == 4 ? SwingConstants.RIGHT : SwingConstants.LEFT);
                 if (!selecionado) {
                     if (p.getSituacao() == Parcela.Situacao.VENCIDA) {
-                        setForeground(new Color(200, 0, 0)); // vermelho
+                        setForeground(new Color(200, 0, 0));
                     } else if (p.getSituacao() == Parcela.Situacao.PAGA) {
-                        setForeground(new Color(0, 130, 60)); // verde
+                        setForeground(new Color(0, 130, 60));
                     } else {
                         setForeground(Color.BLACK);
                     }
@@ -116,10 +112,6 @@ public class TelaContasReceber extends javax.swing.JDialog {
         }
     }
 
-    /**
-     * Método criado pelo editor visual do NetBeans (aba Design).
-     * Não mexer aqui no código: ele é gerado de novo toda vez que a tela muda.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

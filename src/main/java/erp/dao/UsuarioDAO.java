@@ -92,8 +92,6 @@ public class UsuarioDAO implements GenericDAO<Usuario> {
         return lista;
     }
 
-    // retorna o usuário se login e senha estiverem certos, senão retorna null.
-    // a senha é comparada pelo hash, porque no banco não fica a senha pura
     public Usuario autenticar(String login, String senha) {
         String sql = "SELECT * FROM usuario WHERE login = ? AND senha = ?";
         try (Connection con = ConnectionFactory.getConnection();

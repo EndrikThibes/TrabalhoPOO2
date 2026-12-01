@@ -3,10 +3,6 @@ package erp.model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/**
- * Parcela de uma venda no crediário. Não é gravada no banco: o módulo de
- * contas a receber é simulado (mock) a partir dos pedidos.
- */
 public class Parcela implements Comparable<Parcela> {
 
     public enum Situacao { ABERTA, VENCIDA, PAGA }
@@ -33,7 +29,6 @@ public class Parcela implements Comparable<Parcela> {
         return vencimento.isBefore(LocalDate.now()) ? Situacao.VENCIDA : Situacao.ABERTA;
     }
 
-    /** Ordem natural: vencimento mais próximo primeiro. */
     @Override
     public int compareTo(Parcela outra) {
         return vencimento.compareTo(outra.vencimento);

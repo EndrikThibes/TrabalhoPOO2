@@ -15,10 +15,6 @@ import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Fornecedores: consulta e cadastro na mesma janela, separados em abas (JTabbedPane).
- * Dois cliques na tabela abrem o fornecedor na aba Cadastro.
- */
 public class TelaFornecedores extends javax.swing.JDialog {
 
     private final FornecedorController controller = new FornecedorController();
@@ -41,7 +37,6 @@ public class TelaFornecedores extends javax.swing.JDialog {
         }
         tabela.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabela.setRowHeight(22);
-        // Excluir só faz sentido na aba Cadastro
         abas.addChangeListener(e -> btnExcluir.setEnabled(abas.getSelectedIndex() == 1 && fornecedor.getId() != 0));
         getRootPane().registerKeyboardAction(e -> dispose(),
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -197,10 +192,6 @@ public class TelaFornecedores extends javax.swing.JDialog {
         return s == null ? "" : s;
     }
 
-    /**
-     * Método criado pelo editor visual do NetBeans (aba Design).
-     * Não mexer aqui no código: ele é gerado de novo toda vez que a tela muda.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -260,7 +251,6 @@ public class TelaFornecedores extends javax.swing.JDialog {
 
         pnlPrincipal.setPreferredSize(new java.awt.Dimension(820, 560));
         pnlPrincipal.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
 
         pnlConsulta.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 

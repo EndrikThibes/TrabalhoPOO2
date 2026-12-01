@@ -1,9 +1,5 @@
 package erp.model;
 
-/**
- * Categorias de produtos da loja. Ficam como enum (gravadas como texto no banco)
- * para não precisar de uma tabela auxiliar.
- */
 public enum Categoria {
     BASICO("Básico (areia, brita, tijolo)"),
     CIMENTO_ARGAMASSA("Cimento e argamassa"),

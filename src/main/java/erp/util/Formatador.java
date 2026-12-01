@@ -10,7 +10,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 
-/** Formatação de moeda, datas, documentos e do texto do cupom (48 colunas). */
 public class Formatador {
 
     public static final int COLUNAS_CUPOM = 48;
@@ -22,7 +21,6 @@ public class Formatador {
         return NumberFormat.getCurrencyInstance(BRASIL).format(valor == null ? BigDecimal.ZERO : valor);
     }
 
-    /** Número com 2 casas no padrão brasileiro, sem "R$" (ex.: 1.234,50). */
     public static String decimal(BigDecimal valor) {
         NumberFormat nf = NumberFormat.getNumberInstance(BRASIL);
         nf.setMinimumFractionDigits(2);
@@ -30,7 +28,6 @@ public class Formatador {
         return nf.format(valor == null ? BigDecimal.ZERO : valor);
     }
 
-    /** Quantidade: sem casas quando é inteira (10), com até 3 quando não é (2,5). */
     public static String quantidade(BigDecimal valor) {
         NumberFormat nf = NumberFormat.getNumberInstance(BRASIL);
         nf.setMinimumFractionDigits(0);
@@ -38,17 +35,12 @@ public class Formatador {
         return nf.format(valor == null ? BigDecimal.ZERO : valor);
     }
 
-    /**
-     * Converte o texto digitado ("1.234,56" ou "1234.56") em BigDecimal.
-     * Se o texto não for número, o new BigDecimal lança NumberFormatException.
-     */
     public static BigDecimal lerDecimal(String texto) {
         if (texto == null || texto.isBlank()) {
             return BigDecimal.ZERO;
         }
         String t = texto.trim().replace("R$", "").trim();
         if (t.contains(",")) {
-            // formato brasileiro: tira o ponto de milhar e troca a vírgula por ponto
             t = t.replace(".", "").replace(",", ".");
         }
         return new BigDecimal(t);
@@ -62,7 +54,6 @@ public class Formatador {
         return dataHora == null ? "" : DATA_HORA.format(dataHora);
     }
 
-    /** Formata CPF (000.000.000-00) ou CNPJ (00.000.000/0000-00) pela quantidade de dígitos. */
     public static String documento(String doc) {
         String d = ValidadorDocumento.somenteDigitos(doc);
         if (d.length() == 11) {
@@ -74,8 +65,6 @@ public class Formatador {
         }
         return doc == null ? "" : doc;
     }
-
-    // ---- Cupom ----
 
     public static String linha() {
         return "-".repeat(COLUNAS_CUPOM);
@@ -89,7 +78,6 @@ public class Formatador {
         return " ".repeat(esquerda) + texto;
     }
 
-    /** Texto à esquerda e valor alinhado à direita na mesma linha. */
     public static String colunas(String esquerda, String direita) {
         int espacos = COLUNAS_CUPOM - esquerda.length() - direita.length();
         return esquerda + " ".repeat(Math.max(1, espacos)) + direita;
