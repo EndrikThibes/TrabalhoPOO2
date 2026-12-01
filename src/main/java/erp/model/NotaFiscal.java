@@ -5,10 +5,6 @@ import erp.util.Formatador;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * Nota fiscal simulada. A loja é física, então o sistema só "imprime" a nota
- * numa impressora simulada; não existe envio para a SEFAZ.
- */
 public class NotaFiscal implements Imprimivel {
 
     private int id;

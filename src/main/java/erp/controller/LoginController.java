@@ -12,10 +12,6 @@ public class LoginController {
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
     private int tentativas;
 
-    /**
-     * Confere usuário e senha no banco e inicia a sessão.
-     * Lança ValidacaoException se faltar campo, a senha estiver errada ou acabarem as tentativas.
-     */
     public Usuario autenticar(String login, char[] senha) throws ValidacaoException {
         if (login == null || login.isBlank()) {
             throw new ValidacaoException("Informe o usuário.", "usuario");

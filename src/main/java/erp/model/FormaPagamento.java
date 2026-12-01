@@ -19,7 +19,6 @@ public enum FormaPagamento {
         return descricao;
     }
 
-    /** Indica se a venda gera parcelas em contas a receber. */
     public boolean isAPrazo() {
         return aPrazo;
     }

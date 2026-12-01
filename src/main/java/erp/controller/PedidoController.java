@@ -16,10 +16,6 @@ import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Regras do pedido de venda: montar itens, conferir estoque e crédito,
- * gravar (baixando o estoque) e cancelar.
- */
 public class PedidoController {
 
     private static final BigDecimal CEM = BigDecimal.valueOf(100);
@@ -28,7 +24,6 @@ public class PedidoController {
     private final ProdutoDAO produtoDAO = new ProdutoDAO();
     private final ClienteDAO clienteDAO = new ClienteDAO();
 
-    /** Ids dos produtos que já estão no pedido: um Set não deixa repetir. */
     private final Set<Integer> produtosNoPedido = new HashSet<>();
 
     public Pedido novoPedido() {
@@ -44,7 +39,6 @@ public class PedidoController {
         return pedidoDAO.buscarPorId(numero);
     }
 
-    /** Busca um produto ativo pelo código digitado. */
     public Produto buscarProduto(String codigo) throws ValidacaoException {
         if (codigo == null || codigo.isBlank()) {
             throw new ValidacaoException("Informe o código do produto.", "produto");
@@ -59,10 +53,6 @@ public class PedidoController {
         return p;
     }
 
-    /**
-     * Adiciona o produto ao pedido. Se ele já estiver no pedido, soma a quantidade
-     * no item existente.
-     */
     public void adicionarItem(Pedido pedido, Produto produto, BigDecimal quantidade, BigDecimal percentualDesconto)
             throws ValidacaoException {
         if (pedido.getId() != 0) {
@@ -74,7 +64,6 @@ public class PedidoController {
         if (percentualDesconto.compareTo(BigDecimal.ZERO) < 0 || percentualDesconto.compareTo(CEM) >= 0) {
             throw new ValidacaoException("O desconto do item deve ficar entre 0% e 99%.", "desconto");
         }
-        // busca de novo no banco para pegar o estoque atualizado
         Produto atual = produtoDAO.buscarPorId(produto.getId());
         ItemPedido existente = null;
         if (produtosNoPedido.contains(produto.getId())) {
@@ -117,7 +106,6 @@ public class PedidoController {
         pedido.setDesconto(desconto);
     }
 
-    /** Confere tudo e grava. O DAO baixa o estoque na mesma transação. */
     public void gravar(Pedido pedido, Cliente cliente, FormaPagamento forma, String observacao)
             throws ValidacaoException {
         if (pedido.getId() != 0) {

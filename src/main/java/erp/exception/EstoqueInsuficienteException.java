@@ -3,7 +3,6 @@ package erp.exception;
 import erp.model.Produto;
 import java.math.BigDecimal;
 
-/** Lançada quando a venda pede mais do que existe em estoque. */
 public class EstoqueInsuficienteException extends ValidacaoException {
 
     private final Produto produto;

@@ -19,10 +19,6 @@ public class NotaFiscalDAO implements GenericDAO<NotaFiscal> {
 
     private final PedidoDAO pedidoDAO = new PedidoDAO();
 
-    /**
-     * Emite a nota: pega o próximo número da série, grava a nota e marca o
-     * pedido como faturado. Tudo na mesma transação.
-     */
     @Override
     public void inserir(NotaFiscal nf) {
         try (Connection con = ConnectionFactory.getConnection()) {
@@ -65,7 +61,6 @@ public class NotaFiscalDAO implements GenericDAO<NotaFiscal> {
         }
     }
 
-    // maior número já usado na série + 1 (se não tiver nenhuma nota, MAX vem nulo e getInt devolve 0)
     private int proximoNumero(Connection con, int serie) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement("SELECT MAX(numero) FROM nota_fiscal WHERE serie = ?")) {
             ps.setInt(1, serie);
@@ -75,7 +70,6 @@ public class NotaFiscalDAO implements GenericDAO<NotaFiscal> {
         }
     }
 
-    // depois de emitida, só o status da nota muda
     @Override
     public void atualizar(NotaFiscal nf) {
         try (Connection con = ConnectionFactory.getConnection();
@@ -93,7 +87,6 @@ public class NotaFiscalDAO implements GenericDAO<NotaFiscal> {
         throw new DAOException("Notas fiscais não são excluídas. Cancele o pedido.");
     }
 
-    /** Nota completa, com o pedido e os itens (para reimprimir). */
     @Override
     public NotaFiscal buscarPorId(int id) {
         List<NotaFiscal> lista = consultar("SELECT * FROM nota_fiscal WHERE id = ?", id);
@@ -136,7 +129,6 @@ public class NotaFiscalDAO implements GenericDAO<NotaFiscal> {
                 nf.setDataEmissao(rs.getTimestamp("data_emissao").toLocalDateTime());
                 nf.setValorTotal(rs.getBigDecimal("valor_total"));
                 nf.setStatus(StatusNota.valueOf(rs.getString("status")));
-                // aqui o pedido vem só com o id; buscarPorId e buscarPorPedido carregam o resto
                 Pedido pedido = new Pedido();
                 pedido.setId(rs.getInt("id_pedido"));
                 nf.setPedido(pedido);

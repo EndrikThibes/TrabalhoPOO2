@@ -1,12 +1,7 @@
 package erp.model;
 
-/**
- * Classe abstrata com o que clientes e fornecedores têm em comum.
- * Cada subclasse decide como validar o documento (polimorfismo).
- */
 public abstract class Pessoa {
 
-    // protected: visível para as subclasses (Cliente, Fornecedor)
     protected int id;
     protected String nome;
     protected String cpfCnpj;
@@ -15,10 +10,8 @@ public abstract class Pessoa {
     protected Endereco endereco = new Endereco();
     protected boolean ativo = true;
 
-    /** Valida o CPF/CNPJ de acordo com o tipo de pessoa. */
     public abstract boolean validarDocumento();
 
-    /** Descrição do tipo de cadastro, ex.: "Cliente - Pessoa física". */
     public abstract String getTipo();
 
     public int getId() { return id; }

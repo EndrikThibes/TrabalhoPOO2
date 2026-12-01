@@ -3,7 +3,6 @@ package erp.model;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** Recebimento de mercadoria de um fornecedor (soma no estoque). */
 public class EntradaEstoque {
 
     private int id;

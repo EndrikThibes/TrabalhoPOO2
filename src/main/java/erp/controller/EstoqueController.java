@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** Entrada de mercadoria e relatório de estoque baixo. */
 public class EstoqueController {
 
     private final EntradaEstoqueDAO entradaDAO = new EntradaEstoqueDAO();
@@ -45,7 +44,6 @@ public class EstoqueController {
         return p;
     }
 
-    /** Registra a entrada: soma no estoque e atualiza o preço de custo. */
     public EntradaEstoque registrarEntrada(Produto produto, Fornecedor fornecedor, BigDecimal quantidade,
             BigDecimal custoUnitario) throws ValidacaoException {
         if (produto == null) {
@@ -70,10 +68,6 @@ public class EstoqueController {
         return e;
     }
 
-    /**
-     * Agrupa os produtos com estoque baixo por categoria (Map: categoria -> lista de produtos).
-     * O TreeMap deixa as categorias na mesma ordem em que estão no enum.
-     */
     public RelatorioEstoqueBaixo gerarRelatorioEstoqueBaixo() {
         Map<Categoria, List<Produto>> grupos = new TreeMap<>();
         for (Produto p : produtoDAO.listarEstoqueBaixo()) {
@@ -82,7 +76,6 @@ public class EstoqueController {
             }
             grupos.get(p.getCategoria()).add(p);
         }
-        // dentro de cada categoria, quem está mais longe do mínimo vem primeiro
         for (List<Produto> lista : grupos.values()) {
             Collections.sort(lista, (a, b) -> {
                 BigDecimal faltaA = a.getEstoqueMinimo().subtract(a.getEstoque());

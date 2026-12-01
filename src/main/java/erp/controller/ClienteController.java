@@ -14,7 +14,6 @@ public class ClienteController extends PessoaController {
 
     private final ClienteDAO clienteDAO = new ClienteDAO();
 
-    // opções do combo "Ordenar por"
     public String[] getOpcoesOrdenacao() {
         return new String[]{"Nome", "Cidade", "Mais recentes", "Maior limite de crédito"};
     }
@@ -31,10 +30,6 @@ public class ClienteController extends PessoaController {
         return clienteDAO.buscarPorId(id);
     }
 
-    /**
-     * Filtra a lista que já foi carregada do banco, para a pesquisa
-     * responder enquanto o usuário digita. Depois ordena.
-     */
     public List<Cliente> filtrar(List<Cliente> clientes, String texto, boolean porDocumento, String cidade,
             boolean incluirInativos, String ordenacao) {
         String busca = texto == null ? "" : texto.trim().toLowerCase();
@@ -67,7 +62,6 @@ public class ClienteController extends PessoaController {
 
     private void ordenar(List<Cliente> lista, String ordenacao) {
         if ("Cidade".equals(ordenacao)) {
-            // Comparator com lambda: compara pela cidade
             Collections.sort(lista, (a, b) -> {
                 String cidadeA = a.getEndereco().getCidade() == null ? "" : a.getEndereco().getCidade();
                 String cidadeB = b.getEndereco().getCidade() == null ? "" : b.getEndereco().getCidade();
@@ -78,7 +72,7 @@ public class ClienteController extends PessoaController {
         } else if ("Maior limite de crédito".equals(ordenacao)) {
             Collections.sort(lista, (a, b) -> b.getLimiteCredito().compareTo(a.getLimiteCredito()));
         } else {
-            Collections.sort(lista); // usa o compareTo do Cliente (Comparable): por nome
+            Collections.sort(lista);
         }
     }
 

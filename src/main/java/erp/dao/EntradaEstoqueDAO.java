@@ -17,7 +17,6 @@ import java.util.List;
 
 public class EntradaEstoqueDAO implements GenericDAO<EntradaEstoque> {
 
-    /** Grava a entrada, soma no estoque e atualiza o preço de custo (em transação). */
     @Override
     public void inserir(EntradaEstoque e) {
         try (Connection con = ConnectionFactory.getConnection()) {

@@ -13,14 +13,9 @@ import java.math.BigDecimal;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
 
-/**
- * Cadastro de produtos: código, descrição, unidade, categoria, fornecedor,
- * preços (com cálculo de markup) e estoque.
- */
 public class CadastroProduto extends javax.swing.JDialog {
 
     private final ProdutoController controller = new ProdutoController();
-    /** Produto em edição; id 0 = produto novo. */
     private Produto produto = new Produto();
 
     public CadastroProduto(java.awt.Frame parent, boolean modal, Integer idProduto) {
@@ -80,7 +75,7 @@ public class CadastroProduto extends javax.swing.JDialog {
             txtPrecoVenda.setText(Formatador.decimal(p.getPrecoVenda()));
             txtMarkup.setText(Formatador.decimal(p.calcularMarkup()));
             txtEstoque.setText(Formatador.quantidade(p.getEstoque()));
-            txtEstoque.setEditable(false); // estoque de produto já gravado só muda por venda/entrada
+            txtEstoque.setEditable(false);
             txtEstoqueMinimo.setText(Formatador.quantidade(p.getEstoqueMinimo()));
             btnExcluir.setEnabled(true);
         } catch (DAOException e) {
@@ -107,7 +102,6 @@ public class CadastroProduto extends javax.swing.JDialog {
         txtCodigo.requestFocus();
     }
 
-    /** Copia os campos da tela para o objeto Produto. */
     private void lerCampos() throws ValidacaoException {
         produto.setCodigo(txtCodigo.getText().trim());
         produto.setDescricao(txtDescricao.getText().trim());
@@ -156,7 +150,6 @@ public class CadastroProduto extends javax.swing.JDialog {
         }
     }
 
-    /** Coloca o cursor no campo que deu erro. */
     private void focar(String campo) {
         if (campo == null) {
             return;
@@ -189,7 +182,6 @@ public class CadastroProduto extends javax.swing.JDialog {
         }
     }
 
-    /** Custo ou markup mudou: recalcula o preço de venda. */
     private void recalcularVenda() {
         try {
             BigDecimal custo = ProdutoController.converter(txtPrecoCusto.getText(), "Preço de custo", "precoCusto");
@@ -198,11 +190,9 @@ public class CadastroProduto extends javax.swing.JDialog {
                 txtPrecoVenda.setText(Formatador.decimal(Produto.precoPorMarkup(custo, markup)));
             }
         } catch (ValidacaoException e) {
-            // valor inválido: o erro aparece ao gravar
         }
     }
 
-    /** Preço de venda mudou: recalcula o markup. */
     private void recalcularMarkup() {
         try {
             Produto temp = new Produto();
@@ -210,14 +200,9 @@ public class CadastroProduto extends javax.swing.JDialog {
             temp.setPrecoVenda(ProdutoController.converter(txtPrecoVenda.getText(), "Preço de venda", "precoVenda"));
             txtMarkup.setText(Formatador.decimal(temp.calcularMarkup()));
         } catch (ValidacaoException e) {
-            // valor inválido: o erro aparece ao gravar
         }
     }
 
-    /**
-     * Método criado pelo editor visual do NetBeans (aba Design).
-     * Não mexer aqui no código: ele é gerado de novo toda vez que a tela muda.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

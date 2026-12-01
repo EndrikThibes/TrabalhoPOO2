@@ -16,9 +16,6 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Relatório de reposição: produtos abaixo do estoque mínimo, agrupados por categoria (Map).
- */
 public class TelaEstoqueBaixo extends javax.swing.JDialog {
 
     private final EstoqueController controller = new EstoqueController();
@@ -76,10 +73,6 @@ public class TelaEstoqueBaixo extends javax.swing.JDialog {
         }
     }
 
-    /**
-     * Método criado pelo editor visual do NetBeans (aba Design).
-     * Não mexer aqui no código: ele é gerado de novo toda vez que a tela muda.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

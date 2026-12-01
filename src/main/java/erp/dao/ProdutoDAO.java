@@ -17,7 +17,6 @@ import java.util.List;
 
 public class ProdutoDAO implements GenericDAO<Produto> {
 
-    // SELECT com o nome do fornecedor junto (LEFT JOIN porque o fornecedor é opcional)
     private static final String SELECT = "SELECT p.*, f.razao_social, f.nome_fantasia FROM produto p "
             + "LEFT JOIN fornecedor f ON f.id = p.id_fornecedor ";
 
@@ -39,7 +38,6 @@ public class ProdutoDAO implements GenericDAO<Produto> {
             ps.setBoolean(10, p.isAtivo());
             ps.executeUpdate();
 
-            // pega o id que o banco gerou (AUTO_INCREMENT)
             ResultSet rs = ps.getGeneratedKeys();
             if (rs.next()) {
                 p.setId(rs.getInt(1));
@@ -49,7 +47,6 @@ public class ProdutoDAO implements GenericDAO<Produto> {
         }
     }
 
-    // o estoque não é alterado aqui: só muda por venda ou entrada de mercadoria
     @Override
     public void atualizar(Produto p) {
         String sql = "UPDATE produto SET codigo = ?, descricao = ?, unidade = ?, categoria = ?, id_fornecedor = ?, "
@@ -106,19 +103,16 @@ public class ProdutoDAO implements GenericDAO<Produto> {
         return consultar(SELECT + "ORDER BY p.descricao", null);
     }
 
-    // produtos ativos com estoque igual ou abaixo do mínimo
     public List<Produto> listarEstoqueBaixo() {
         return consultar(SELECT + "WHERE p.ativo = TRUE AND p.estoque <= p.estoque_minimo "
                 + "ORDER BY p.categoria, p.descricao", null);
     }
 
-    // verifica se outro produto (com id diferente) já usa esse código
     public boolean existeCodigo(String codigo, int idIgnorado) {
         Produto outro = buscarPorCodigo(codigo);
         return outro != null && outro.getId() != idIgnorado;
     }
 
-    // roda o SELECT e monta a lista de produtos (o filtro é opcional)
     private List<Produto> consultar(String sql, Object filtro) {
         List<Produto> lista = new ArrayList<>();
         try (Connection con = ConnectionFactory.getConnection();
@@ -160,7 +154,6 @@ public class ProdutoDAO implements GenericDAO<Produto> {
         return p;
     }
 
-    // o fornecedor é opcional: se não tiver, grava NULL
     private void preencherFornecedor(PreparedStatement ps, int posicao, Produto p) throws SQLException {
         if (p.getFornecedor() == null || p.getFornecedor().getId() == 0) {
             ps.setNull(posicao, Types.INTEGER);

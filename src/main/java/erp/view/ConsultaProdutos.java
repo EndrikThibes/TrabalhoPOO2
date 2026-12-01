@@ -18,17 +18,10 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Consulta de produtos (estilo "Consulta dos Produtos" do Panorama).
- * Pesquisa enquanto digita, filtra por categoria e ordena com Comparators.
- * Também serve para escolher um produto em outras telas (modo seleção).
- */
 public class ConsultaProdutos extends javax.swing.JDialog {
 
     private final ProdutoController controller = new ProdutoController();
-    /** Todos os produtos carregados do banco. */
     private List<Produto> todos = new ArrayList<>();
-    /** Produtos que estão aparecendo na tabela, na mesma ordem das linhas. */
     private List<Produto> exibidos = new ArrayList<>();
     private final boolean modoSelecao;
     private Produto produtoSelecionado;
@@ -37,7 +30,6 @@ public class ConsultaProdutos extends javax.swing.JDialog {
         this(parent, modal, false);
     }
 
-    // modoSelecao = true quando outra tela (ex.: pedido) abre a consulta para escolher um produto
     public ConsultaProdutos(java.awt.Frame parent, boolean modal, boolean modoSelecao) {
         super(parent, modal);
         this.modoSelecao = modoSelecao;
@@ -57,7 +49,6 @@ public class ConsultaProdutos extends javax.swing.JDialog {
         tabela.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabela.setRowHeight(22);
         tabela.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
-            // classe anônima: pinta a linha conforme o estoque e alinha números à direita
             @Override
             public Component getTableCellRendererComponent(JTable t, Object valor, boolean selecionado,
                     boolean foco, int linha, int coluna) {
@@ -77,7 +68,6 @@ public class ConsultaProdutos extends javax.swing.JDialog {
             }
         });
         btnSelecionar.setVisible(modoSelecao);
-        // F2 e F3 trocam o tipo de pesquisa (atalhos como no Panorama)
         getRootPane().registerKeyboardAction(e -> { rbDescricao.setSelected(true); txtPesquisa.requestFocus(); },
                 KeyStroke.getKeyStroke(KeyEvent.VK_F2, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
         getRootPane().registerKeyboardAction(e -> { rbCodigo.setSelected(true); txtPesquisa.requestFocus(); },
@@ -86,7 +76,6 @@ public class ConsultaProdutos extends javax.swing.JDialog {
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
     }
 
-    /** Busca os produtos no banco e aplica os filtros da tela. */
     private void carregar() {
         try {
             todos = controller.listarTodos();
@@ -144,15 +133,10 @@ public class ConsultaProdutos extends javax.swing.JDialog {
         dispose();
     }
 
-    /** Produto escolhido no modo seleção (ou null). */
     public Produto getProdutoSelecionado() {
         return produtoSelecionado;
     }
 
-    /**
-     * Método criado pelo editor visual do NetBeans (aba Design).
-     * Não mexer aqui no código: ele é gerado de novo toda vez que a tela muda.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

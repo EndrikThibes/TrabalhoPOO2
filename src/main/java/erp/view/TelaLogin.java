@@ -6,10 +6,6 @@ import erp.exception.ValidacaoException;
 import erp.model.Usuario;
 import erp.util.Empresa;
 
-/**
- * Tela de login: confere usuário e senha na tabela usuario.
- * Usuários de exemplo: admin/admin e vendedor/1234.
- */
 public class TelaLogin extends javax.swing.JDialog {
 
     private final LoginController controller = new LoginController();
@@ -30,7 +26,6 @@ public class TelaLogin extends javax.swing.JDialog {
         getRootPane().setDefaultButton(btnEntrar);
     }
 
-    /** Usuário que entrou, ou null se a tela foi fechada sem login. */
     public Usuario getUsuarioAutenticado() {
         return usuarioAutenticado;
     }
@@ -54,10 +49,6 @@ public class TelaLogin extends javax.swing.JDialog {
         }
     }
 
-    /**
-     * Método criado pelo editor visual do NetBeans (aba Design).
-     * Não mexer aqui no código: ele é gerado de novo toda vez que a tela muda.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

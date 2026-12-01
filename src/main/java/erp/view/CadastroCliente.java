@@ -14,9 +14,6 @@ import java.time.LocalDate;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
 
-/**
- * Cadastro de clientes (pessoa física ou jurídica) com endereço e limite de crédito.
- */
 public class CadastroCliente extends javax.swing.JDialog {
 
     private final ClienteController controller = new ClienteController();
@@ -41,7 +38,6 @@ public class CadastroCliente extends javax.swing.JDialog {
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
     }
 
-    /** Troca os rótulos conforme pessoa física ou jurídica. */
     private void atualizarTipo() {
         boolean fisica = rbFisica.isSelected();
         lblNome.setText(fisica ? "Nome do cliente" : "Razão social");
@@ -182,10 +178,6 @@ public class CadastroCliente extends javax.swing.JDialog {
         return s == null ? "" : s;
     }
 
-    /**
-     * Método criado pelo editor visual do NetBeans (aba Design).
-     * Não mexer aqui no código: ele é gerado de novo toda vez que a tela muda.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

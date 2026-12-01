@@ -8,10 +8,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-/**
- * Abre a conexão com o MySQL. Os dados (url, usuário e senha) ficam no
- * arquivo db.properties, na pasta src/main/resources.
- */
 public class ConnectionFactory {
 
     public static Connection getConnection() {
@@ -37,7 +33,6 @@ public class ConnectionFactory {
         }
     }
 
-    // usado quando o sistema abre, para avisar logo se o banco está fora do ar
     public static boolean testarConexao() {
         try (Connection con = getConnection()) {
             return true;

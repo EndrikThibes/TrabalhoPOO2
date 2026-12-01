@@ -48,7 +48,6 @@ public class FornecedorDAO implements GenericDAO<Fornecedor> {
         }
     }
 
-    // os 15 primeiros "?" são iguais no INSERT e no UPDATE
     private void preencherCampos(PreparedStatement ps, Fornecedor f) throws SQLException {
         Endereco e = f.getEndereco();
         ps.setString(1, f.getRazaoSocial());
